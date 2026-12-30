@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 좌석은 한 사람에게만 · TicketFlow 18단계 실습</title>
+<style>
+/* 차례를 보면서 두 버전의 코드를 같은 폭으로 비교한다. */
+*{box-sizing:border-box}html{scroll-padding-top:28px}body{margin:0;font:17px/1.78 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.018em;color:#192e2c;background:#fafaf5;word-break:keep-all;overflow-wrap:anywhere}a{color:#126451;text-underline-offset:4px}button,summary,label{cursor:pointer}button{font:inherit;border:0;background:none;color:inherit}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ed8045;outline-offset:2px}.layout{display:grid;grid-template-columns:312px minmax(0,788px);gap:6%;max-width:1256px;margin:auto;padding:0 32px}aside{height:100vh;position:sticky;top:0;overflow:auto;padding:32px 16px 20px 0;border-right:1px solid #cddad0}.mark{font-size:24px;font-weight:900;text-decoration:none;letter-spacing:-1px;display:flex;align-items:center;gap:12px}.mark svg{width:36px}.progress{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-top:16px}progress{accent-color:#16664f;width:100%;height:9px;display:block;margin:8px 0 20px}nav a{display:flex;gap:10px;align-items:baseline;padding:8px;font-size:14px;line-height:1.65;text-decoration:none;color:#324840;border-radius:6px}nav b,.part{font:700 13px/1.5 Consolas,monospace;color:#197155;letter-spacing:.07em}nav a:hover,nav a.on{background:#e0eee5;color:#063d30;font-weight:700}nav a.done b:after{content:"✓"}#menu{display:none}main{min-width:0}header{padding:68px 0 48px}h1,h2,h3{line-height:1.35;letter-spacing:-.055em;margin:0}h1{font-size:clamp(36px,4vw,58px);margin:18px 0}h2{font-size:clamp(29px,3vw,40px)}h3{font-size:23px;margin:36px 0 12px}.lead{font-size:20px;line-height:1.7;color:#496057;margin:14px 0 24px}.links,.next{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}.links a:first-child{display:inline-block;background:#0d5945;color:white;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold}.links a{font-size:16px}.lab{margin-top:32px;background:#e4efe5;padding:24px;border-radius:14px}.lab h3{margin:0 0 6px}.lab p{margin:6px 0}.lab div{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.lab button{border-radius:8px;padding:10px 18px;background:#fff;border:1px solid #8ab7a7;font-weight:bold}.lab output{display:block;margin-top:12px;font-weight:bold;color:#115442}.note{font-size:15px;color:#496057}
+section{padding:48px 0 60px;border-top:2px solid #c7d7cc}.part{margin:0 0 12px}.code{background:#142e2d;color:#f5f4df;border-radius:12px;margin:18px 0;overflow:hidden}.code div{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #3f5855;padding:0 20px;font-size:14px}.code a{color:#a8e6cb}.code button{min-width:62px;min-height:48px;color:white}pre{margin:0;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:3;letter-spacing:0;font:15px/1.75 Consolas,monospace}ol{padding-left:28px}li{padding:5px 0 5px 6px}li::marker{font-weight:bold;color:#147658}.exercise{padding:20px 24px;background:#fff1ce;border-left:4px solid #d89226;margin:28px 0}.exercise p,details p{margin:6px 0 0}details{background:#e8efea;padding:16px 20px;border-radius:8px}summary{font-weight:bold}.next{justify-content:space-between;margin:20px 0 0;font-weight:bold}.next>*{padding:10px 0}input{width:19px;height:19px;accent-color:#0d5945;vertical-align:middle}footer{padding-bottom:60px}
+@media(max-width:940px){html{scroll-padding-top:98px}.layout{display:block;padding:0 20px}aside{z-index:1;background:#fafaf5;height:auto;max-height:80dvh;padding:8px 0;border:0;border-bottom:1px solid #cddad0}.mark{display:inline-flex;min-height:48px;font-size:20px}.mark svg{width:26px}#menu{display:block;float:right;height:48px;font-weight:bold}.progress{display:inline-flex;margin:0 0 0 10px;font-size:12px}.progress span{display:none}progress{height:6px;margin:0}nav{display:none}nav.open{display:block;margin-top:12px}nav a{padding:12px}body{font-size:16px}header,section{padding:32px 0}.lead{font-size:18px}.lab,.exercise,details{padding:16px}pre{font-size:13px;padding:14px}.code div{padding:4px 12px}.next{font-size:15px}.links a{padding:10px 0}.next a{min-height:48px}}
+@media print{aside,.next,button,.links,footer{display:none!important}.layout{display:block;padding:0}body{font-size:11pt;background:white}section{break-before:page;border:0;padding:0}.code{break-inside:avoid;background:white;color:black;border:1px solid #aaa}.code a{color:#164737}pre{font-size:9pt}h3{break-after:avoid}}
+</style></head><body id="top"><div class="layout"><aside>
+<button id="menu" aria-expanded="false" aria-controls="nav">목차 열기</button>
+<a class="mark" href="#top"><svg viewBox="0 0 44 32" aria-hidden="true"><path fill="#145841" d="M0 3Q0 0 4 0H40Q44 0 44 4V11A5 5 0 0 0 44 21V28Q44 32 40 32H4Q0 32 0 28V21A5 5 0 0 0 0 11Z"/><path stroke="white" stroke-width="2" stroke-dasharray="3 3" d="M30 0V32"/><path fill="#ffda86" d="M16 7L19 13L25 14L20 18L21 24L16 21L10 24L11 18L7 14L13 13Z"/></svg>TicketFlow</a>
+<div class="progress"><span>18단계 학습 기록</span><strong id="count">0 / 18</strong></div><progress max="18" value="0" aria-label="공부한 단계"></progress><nav id="nav" aria-label="학습 목차"><a href="#s1"><b>01</b>Spring Boot와 Gradle로 시작하기</a><a href="#s2"><b>02</b>공연·좌석·예매 도메인</a><a href="#s3"><b>03</b>조회와 여러 좌석 선점 API</a><a href="#s4"><b>04</b>같은 자리를 동시에 누르는 실험</a><a href="#s5"><b>05</b>낙관적 락과 비관적 락 비교</a><a href="#s6"><b>06</b>Redisson 분산 락</a><a href="#s7"><b>07</b>5분 선점과 자동 해제</a><a href="#s8"><b>08</b>WebSocket과 STOMP 알림</a><a href="#s9"><b>09</b>Redis 대기열과 입장 순번</a><a href="#s10"><b>10</b>모의 결제와 승인 복구</a><a href="#s11"><b>11</b>Kafka와 트랜잭션 아웃박스</a><a href="#s12"><b>12</b>Elasticsearch 공연 자동완성</a><a href="#s13"><b>13</b>k6로 조회 성능 비교</a><a href="#s14"><b>14</b>Kubernetes에서 두 앱 실행하기</a><a href="#s15"><b>15</b>Prometheus와 Grafana 모니터링</a><a href="#s16"><b>16</b>Terraform과 시드니 자동 배포</a><a href="#s17"><b>17</b>React와 TypeScript 예매 체험</a><a href="#s18"><b>18</b>포트폴리오와 면접 설명</a></nav></aside>
+<main><header><p class="part">BACKEND LAB　/　01 — 18</p><h1>두 사람이 동시에<br>한 좌석을 누른다면?</h1><p class="lead">카페 주문과 정산에서 출발해 공연 예매를 만들어 봅니다. 좌석을 고른 순간부터 취소할 때까지, 화면 뒤에서 어떤 코드가 내 자리를 지키는지 따라가 보세요.</p>
+<div class="links"><a href="https://ryucho7.github.io/ticketflow/">예매 체험 열기 ↗</a><a href="#s1">1단계 시작</a><a href="https://github.com/Ryucho7/ticketflow">GitHub 소스</a></div>
+<div class="lab"><h3>B3 좌석을 먼저 선점해 보세요</h3><p>한 명씩 눌러 보고 5분을 건너뛴 뒤 다시 눌러 보세요. 이 연습은 실제 서버에 요청을 보내지 않습니다.</p><div><button data-guest="민지">민지 선점</button><button data-guest="지훈">지훈 선점</button><button id="expire">5분 경과</button></div><output aria-live="polite">B3 · 빈 좌석</output></div>
+<p class="note">공개 체험에서는 시드니 서버가 실제 자리를 관리합니다. 공연과 결제는 가상이며 선점은 5분, 예매 완료 후 좌석은 15분 동안 유지됩니다. WebSocket, Kafka, Elasticsearch, Kubernetes와 Grafana는 로컬 실습에서 다룹니다.</p>
+<p class="note">코드 상단의 파일명을 누르면 해당 시점의 원문으로 이동합니다. 하단의 체크 표시는 이 브라우저에만 저장합니다. 인쇄하면 면접 답변도 펼쳐집니다.</p></header>
+<section id="s1"><p class="part">TicketFlow　/　01단계</p><h2>Spring Boot와 Gradle로 시작하기</h2><p class="lead">카페 주문 앱을 만들던 도구로 예매 전용 서버를 띄웁니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>OrderFlow는 주문과 집계 모듈이 빌드 설정을 공유합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/build.gradle#L8-L16">orderflow / build.gradle · 8–16행</a><button>복사</button></div><pre><code>allprojects {
+    apply plugin: &#x27;java&#x27;
+    apply plugin: &#x27;org.springframework.boot&#x27;
+
+    group = &#x27;io.github.ryucho7&#x27;
+    version = &#x27;0.1.0-SNAPSHOT&#x27;
+
+    repositories {
+        mavenCentral()</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>TicketFlow는 처음부터 예매 한 서비스를 독립적으로 빌드합니다. Java 21과 Spring Boot 버전은 그대로 사용합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/build.gradle#L10-L19">ticketflow / build.gradle · 10–19행</a><button>복사</button></div><pre><code>dependencies {
+    implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    implementation &#x27;org.springframework.boot:spring-boot-starter-websocket&#x27;
+    implementation &#x27;org.springframework.boot:spring-boot-starter-data-jpa&#x27;
+    implementation &#x27;org.springframework.boot:spring-boot-starter-actuator&#x27;
+    implementation &#x27;io.micrometer:micrometer-registry-prometheus&#x27;
+    implementation &#x27;org.redisson:redisson:3.45.1&#x27;
+    implementation &#x27;org.springframework.kafka:spring-kafka&#x27;
+    implementation &#x27;org.flywaydb:flyway-database-postgresql&#x27;
+    runtimeOnly &#x27;org.postgresql:postgresql&#x27;</code></pre></div>
+ <ol><li>settings.gradle은 프로젝트 이름을 정합니다.</li><li>build.gradle은 JPA, Redis, Kafka, WebSocket과 테스트 도구를 가져옵니다.</li><li>기동하면 Flyway가 공연 세 개에 각각 48석을 준비합니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>저장소에서 Docker를 실행해 두고 gradlew.bat test bootJar를 실행합니다. 생성 파일은 build/libs/ticketflow.jar입니다. 전체 로컬 실행은 README를 따라갑니다.</p></div>
+ <details><summary>면접 연습　Gradle과 Spring Boot의 역할이 어떻게 다른가요?</summary><p>Gradle은 라이브러리를 모으고 테스트와 패키징을 실행합니다. Spring Boot는 완성한 프로그램이 동작할 때 웹 서버와 데이터 접근 등의 설정을 구성합니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="1"> 공부한 단계로 표시</label><a href="#s2">다음 단계 →</a></div></section><section id="s2"><p class="part">TicketFlow　/　02단계</p><h2>공연·좌석·예매 도메인</h2><p class="lead">커피 두 잔은 같은 상품이지만 좌석 두 개는 각자 고유한 자리가 있습니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>이전 체험은 주문 번호와 잔 수를 기록했습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/src/main/java/io/github/ryucho7/orderflow/playground/Receipts.java#L42-L44">orderflow / Receipts.java · 42–44행</a><button>복사</button></div><pre><code>        db.update(&quot;insert into playground.receipt(visitor,request_id,cups) values (?,?,?)&quot;, visitor, id, cups);
+        return totals(visitor, true);
+    }</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>공연은 단가를 정하고 좌석은 점유자를 기억합니다. 예매 한 건은 여러 좌석과 결제 상태를 함께 가집니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Booking.java#L21-L28">ticketflow / Booking.java · 21–28행</a><button>복사</button></div><pre><code>    Booking(UUID id,String owner,Concert concert,List&lt;String&gt; labels,Instant now) {
+        this.id=id; this.owner=owner; this.concert=concert.id(); this.labels=String.join(&quot;,&quot;,labels);
+        amount=concert.quote(labels); state=&quot;HELD&quot;; expires=now.plusSeconds(300);
+    }
+    List&lt;String&gt; positions() {return List.of(labels.split(&quot;,&quot;));}
+    boolean active() {return Set.of(&quot;HELD&quot;,&quot;PAYING&quot;,&quot;PAID&quot;).contains(state);}
+    void require(boolean ok) {if(!ok)throw new ResponseStatusException(CONFLICT);}
+    /** 소유자 해시는 반환하지 않는다. */</code></pre></div>
+ <ol><li>공연 ID와 위치를 묶어 dawn-B3처럼 저장합니다. 다른 공연의 B3는 다른 자리입니다.</li><li>가격은 서버가 계산합니다. 새벽의 정원은 A~C열 60,000원, D~F열 50,000원입니다.</li><li>좌석의 예약 번호와 만료 시각을 함께 변경합니다.</li></ol><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Seat.java#L15-L21">ticketflow / Seat.java · 15–21행</a><button>복사</button></div><pre><code>    @Version long version;
+    protected Seat() {}
+
+    boolean busy(Instant now) { return booking!=null &amp;&amp; expires.isAfter(now); }
+    void assign(UUID id,Instant until) { booking=id; expires=until; }
+    void release(UUID original) {
+        if(original.equals(booking)) assign(null,null);</code></pre></div><div class="exercise"><strong>직접 확인하기</strong><p>A1과 D2를 선택하세요. 합계 110,000원이 맞는지 확인하고 하나를 다시 눌러 해제합니다.</p></div>
+ <details><summary>면접 연습　JPA 엔티티를 그대로 반환하지 않는 이유는요?</summary><p>Ticket 응답에는 필요한 값만 담습니다. 다른 사용자에게 보여 줄 좌석도에는 방문 키나 예매 번호를 포함하지 않습니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="2"> 공부한 단계로 표시</label><a href="#s3">다음 단계 →</a></div></section><section id="s3"><p class="part">TicketFlow　/　03단계</p><h2>조회와 여러 좌석 선점 API</h2><p class="lead">좌석을 색칠하는 일과 실제로 좌석을 확보하는 일은 다릅니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>커피 주문에서는 수량이 1~10인지 확인했습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/src/main/java/io/github/ryucho7/orderflow/playground/PlaygroundApi.java#L48-L52">orderflow / PlaygroundApi.java · 48–52행</a><button>복사</button></div><pre><code>        if (order.id() == null || order.cups() &lt; 1 || order.cups() &gt; 10) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        return receipts.accept(owner, order.id(), order.cups());
+    }</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>예매에서는 한 번에 1~4석만 허용합니다. 중복 위치와 잘못된 열 번호를 거부하고 요청을 정렬합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/TicketApi.java#L62-L68">ticketflow / TicketApi.java · 62–68행</a><button>복사</button></div><pre><code>    @PostMapping(&quot;/hold&quot;)
+    public Booking.Ticket hold(@RequestBody Selection in,HttpServletRequest r){
+        var seats=in.seats();
+        if(seats==null||seats.isEmpty()||seats.size()&gt;4||new HashSet&lt;&gt;(seats).size()!=seats.size()||
+                !seats.stream().allMatch(s-&gt;s!=null&amp;&amp;s.matches(&quot;[A-F][1-8]&quot;)))throw new ResponseStatusException(BAD_REQUEST);
+        return gate.hold(app,owner(r),checked(in.id()),Concert.of(in.show()),seats.stream().sorted().toList());
+    }</code></pre></div>
+ <ol><li>GET /api/seats?show=dawn은 현재 위치별 상태와 가격을 반환합니다.</li><li>입장 순서를 확인하고 POST /api/hold에 예매 번호와 좌석 배열을 보냅니다.</li><li>이미 다른 사람이 잡았으면 409가 됩니다. 함께 고른 나머지 좌석도 저장하지 않습니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>두 자리를 고른 뒤 5분간 좌석 선점을 누르세요. 선택 상태가 실제 선점으로 바뀌어야 시간이 줄어듭니다.</p></div>
+ <details><summary>면접 연습　선점 요청이 중복되면 어떻게 되나요?</summary><p>같은 방문자·번호·공연·좌석이면 기존 결과를 돌려줍니다. 내용이 달라진 요청에는 충돌을 반환합니다. 만료된 예매는 새 번호로 다시 시작합니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="3"> 공부한 단계로 표시</label><a href="#s4">다음 단계 →</a></div></section><section id="s4"><p class="part">TicketFlow　/　04단계</p><h2>같은 자리를 동시에 누르는 실험</h2><p class="lead">동시에 읽고 나중에 저장하면 왜 중복이 생기는지 직접 확인합니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>카페에서는 방문자와 주문 ID로 중복을 확인했습니다. 예매에서는 서로 다른 번호도 한 자리를 원할 수 있습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/src/main/java/io/github/ryucho7/orderflow/playground/Receipts.java#L28-L32">orderflow / Receipts.java · 28–32행</a><button>복사</button></div><pre><code>                select cups, expires_at &gt; now() as valid from playground.receipt
+                where visitor=? and request_id=?
+                &quot;&quot;&quot;, visitor, id);
+        if (!previous.isEmpty()) {
+            var row = previous.get(0);</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>테스트가 12개 스레드를 같은 지점에 모읍니다. 보호되지 않은 숫자 예제와 실제 PostgreSQL 선점을 같은 참여자로 비교합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/test/java/io/github/ryucho7/ticketflow/TicketTest.java#L59-L68">ticketflow / TicketTest.java · 59–68행</a><button>복사</button></div><pre><code>                boolean free=unsafe.get()==0;
+                barrier.await(10,TimeUnit.SECONDS);
+                if(free)unsafe.incrementAndGet();
+                try{
+                    app.hold(UUID.randomUUID().toString(),UUID.randomUUID(),show,List.of(&quot;A1&quot;,&quot;B1&quot;));
+                    won.incrementAndGet();
+                }catch(ResponseStatusException e){assertEquals(409,e.getStatusCode().value());}
+                return null;
+            }));
+            for(var f:jobs)f.get(20,TimeUnit.SECONDS);</code></pre></div>
+ <ol><li>12명이 비어 있다고 먼저 판단합니다.</li><li>장벽이 열리면 각자 자신의 결정을 실행합니다. 단순 예제의 카운터가 12가 됩니다.</li><li>같은 두 좌석을 요구한 실제 DB 선점은 한 건만 성공합니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>gradlew.bat test --tests "*TicketTest.race"를 실행합니다. XML 출력의 RACE unsafe=12 locked=1을 확인하세요. 12는 잠금 없는 합성 카운터 값입니다.</p></div>
+ <details><summary>면접 연습　왜 같은 번호를 한 번만 저장하는 것으로 부족한가요?</summary><p>중복 요청을 막아도 두 고객이 서로 다른 번호를 만들 수 있습니다. 좌석이라는 공유 자원에도 별도 제약이 필요합니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="4"> 공부한 단계로 표시</label><a href="#s5">다음 단계 →</a></div></section><section id="s5"><p class="part">TicketFlow　/　05단계</p><h2>낙관적 락과 비관적 락 비교</h2><p class="lead">변경한 뒤 충돌을 감지할지, 변경하기 전에 먼저 잠글지 비교합니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>카페는 한 개의 트랜잭션 잠금으로 체험 상한을 지켰습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/src/main/java/io/github/ryucho7/orderflow/playground/Receipts.java#L26-L28">orderflow / Receipts.java · 26–28행</a><button>복사</button></div><pre><code>        db.execute(&quot;select pg_advisory_xact_lock(12041301)&quot;);
+        var previous = db.queryForList(&quot;&quot;&quot;
+                select cups, expires_at &gt; now() as valid from playground.receipt</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>좌석은 JPA 버전으로 오래된 수정도 감지합니다. 실제 선점에는 선택한 행의 쓰기 잠금을 사용합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Inventory.java#L19-L21">ticketflow / Inventory.java · 19–21행</a><button>복사</button></div><pre><code>    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query(&quot;select s from Seat s where s.concert=:show and s.label in :labels order by s.id&quot;)
+    List&lt;Seat&gt; lock(String show,List&lt;String&gt; labels);</code></pre></div>
+ <ol><li>@Version은 먼저 읽은 엔티티가 다른 트랜잭션에서 바뀌었다면 저장을 거절합니다.</li><li>PESSIMISTIC_WRITE는 선택한 행을 먼저 잠급니다. 여러 자리를 같은 순서로 잡아 교착 가능성을 낮춥니다.</li><li>잠금을 얻은 후 만료 시각과 점유자를 다시 비교합니다.</li></ol><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/test/java/io/github/ryucho7/ticketflow/TicketTest.java#L44-L49">ticketflow / TicketTest.java · 44–49행</a><button>복사</button></div><pre><code>        Seat first=app.seats().findById(&quot;wave-F1&quot;).orElseThrow();
+        Seat stale=app.seats().findById(first.id).orElseThrow();
+        first.assign(UUID.randomUUID(),app.now().plusSeconds(5));
+        app.seats().saveAndFlush(first);
+        stale.assign(UUID.randomUUID(),app.now().plusSeconds(5));
+        assertThrows(OptimisticLockingFailureException.class,()-&gt;app.seats().saveAndFlush(stale));</code></pre></div><div class="exercise"><strong>직접 확인하기</strong><p>optimisticRejectsStaleCopy 테스트와 race 테스트를 비교하세요. 하나는 오래된 복사본을 저장하고 다른 하나는 동시 선점을 시도합니다.</p></div>
+ <details><summary>면접 연습　두 방식 중 어느 쪽이 더 빠른가요?</summary><p>충돌이 적을 때는 낙관적 방식이 유리할 수 있습니다. 인기 공연은 충돌이 몰리기 때문에 이 실습에서는 대기와 재시도 비용을 고려해 먼저 행을 잠갔습니다. 두 방식의 처리량 순위는 따로 측정하지 않았습니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="5"> 공부한 단계로 표시</label><a href="#s6">다음 단계 →</a></div></section><section id="s6"><p class="part">TicketFlow　/　06단계</p><h2>Redisson 분산 락</h2><p class="lead">서버가 두 대여도 같은 좌석에 대한 요청이 한 줄로 들어오게 합니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>정산 앱은 PostgreSQL 내부에서 공통 잠금을 잡았습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/settlementflow/blob/7c87a0c92ef15b01ed3074fe6bf361fb36d15200/src/main/java/io/github/ryucho7/settlement/CafeBook.java#L36-L38">settlementflow / CafeBook.java · 36–38행</a><button>복사</button></div><pre><code>        db.execute(&quot;select pg_advisory_xact_lock(14011405)&quot;);
+        var rows=source.read(owner);
+        String json;</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>예매는 여러 앱이 공유하는 Redis에 공연과 좌석별 잠금을 잡은 뒤 DB를 호출합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Gate.java#L72-L78">ticketflow / Gate.java · 72–78행</a><button>복사</button></div><pre><code>            for(String label:labels){
+                RLock lock=redis.getLock(&quot;tf:lock:&quot;+show.id()+&quot;:&quot;+label);
+                if(!lock.tryLock(300,8000,TimeUnit.MILLISECONDS))throw new ResponseStatusException(CONFLICT);
+                locks.add(lock);
+            }
+            var ticket=service.hold(owner,id,show,labels);
+            // 키의 TTL은 선점 확인용이다. 만료와 재시작의 최종 기준은 DB의 절대시각이다.</code></pre></div>
+ <ol><li>B2와 B3 순서로 정렬한 요청은 두 앱에서도 같은 순서로 잠급니다.</li><li>각 잠금은 최대 300ms 기다리고 8초 뒤 해제되는 조건입니다.</li><li>DB 저장이 끝나면 역순으로 잠금을 풉니다. 잠금 유효 시간이 지나더라도 DB가 마지막으로 점유를 검사합니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>로컬 Kubernetes에서 각각 다른 두 파드에 같은 B6 선점을 보냈습니다. 응답은 성공 한 건과 충돌 한 건이었습니다.</p></div>
+ <details><summary>면접 연습　Redis가 멈춰도 판매할 수 있나요?</summary><p>새 선점은 중단하고 서비스 오류를 반환합니다. 기존 예약은 DB에 남습니다. 잠금이 없어진 상태로 접수를 계속하지 않습니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="6"> 공부한 단계로 표시</label><a href="#s7">다음 단계 →</a></div></section><section id="s7"><p class="part">TicketFlow　/　07단계</p><h2>5분 선점과 자동 해제</h2><p class="lead">장바구니에 넣고 떠난 사람이 좌석을 계속 막지 않게 합니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>커피 영수증은 30분 뒤 합계에서 빠집니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/src/main/java/io/github/ryucho7/orderflow/playground/Receipts.java#L61-L63">orderflow / Receipts.java · 61–63행</a><button>복사</button></div><pre><code>                where visitor=? and expires_at&gt;now()
+                &quot;&quot;&quot;, (rs,n) -&gt; new Summary(created,rs.getInt(1),rs.getInt(2)), visitor);
+    }</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>예매에서는 DB의 만료 시각과 Redis의 남은 유효 시간을 함께 사용합니다. 화면 타이머는 안내용입니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Gate.java#L79-L82">ticketflow / Gate.java · 79–82행</a><button>복사</button></div><pre><code>            Duration ttl=Duration.between(Instant.now(),ticket.expires());
+            if(ticket.state().equals(&quot;HELD&quot;)&amp;&amp;ttl.isPositive())
+                redis.getBucket(&quot;tf:hold:&quot;+id,StringCodec.INSTANCE).set(&quot;HELD&quot;,ttl);
+            return ticket;</code></pre></div>
+ <ol><li>선점 생성 시 서버 시간을 읽어 300초를 더합니다.</li><li>Redis에는 남은 시간을 가진 보조 키를 저장합니다. 이 키 자체가 판매 권한을 결정하지 않습니다.</li><li>결제가 끝난 좌석은 체험을 위해 15분 후 다시 열립니다. 정리 작업이 늦어져도 조회는 만료 여부를 따집니다.</li></ol><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Seat.java#L20-L22">ticketflow / Seat.java · 20–22행</a><button>복사</button></div><pre><code>    void release(UUID original) {
+        if(original.equals(booking)) assign(null,null);
+    }</code></pre></div><div class="exercise"><strong>직접 확인하기</strong><p>staleExpiryCannotReleaseNewSeat 테스트에서는 시간을 앞당겨 첫 선점을 만료시키고 다른 방문자가 같은 좌석을 잡습니다. 이전 정리 작업이 새 좌석을 해제하지 않는지 확인하세요.</p></div>
+ <details><summary>면접 연습　브라우저를 닫거나 시간을 바꾸면요?</summary><p>서버 DB의 시각을 사용합니다. 만료된 요청이 늦게 도착해도 기존 예약 번호가 현재 점유자와 같은 경우에만 해제합니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="7"> 공부한 단계로 표시</label><a href="#s8">다음 단계 →</a></div></section><section id="s8"><p class="part">TicketFlow　/　08단계</p><h2>WebSocket과 STOMP 알림</h2><p class="lead">다른 사람이 자리를 잡았을 때 내 좌석 지도를 갱신합니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>1월 정산 자료는 마감된 목록이라 60초 동안 다시 쓸 수 있었습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/bab2e227b537eb72804529aae5319120a4f0b6c2/demo/app.js#L190-L195">orderflow / app.js · 190–195행</a><button>복사</button></div><pre><code>const reportCache=new Map();
+async function reportPart(key){
+    const prior=reportCache.get(key);
+    const now=Date.now();
+    if(prior&amp;&amp;now&gt;=prior.at&amp;&amp;now-prior.at&lt;60000)return {...prior,reused:true};
+    return {key,data:await read(key),at:Date.now()};</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>좌석은 빠르게 달라집니다. 로컬은 /topic/seats를 구독하고 공연 ID를 받은 뒤 최신 좌석을 다시 읽습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/ui/main.tsx#L80-L84">ticketflow / main.tsx · 80–84행</a><button>복사</button></div><pre><code>        client=new Client({brokerURL:&#x27;ws://127.0.0.1:18280/live&#x27;,reconnectDelay:4000});
+        client.onConnect=()=&gt;client?.subscribe(&#x27;/topic/seats&#x27;,m=&gt;{if(m.body===selected.current)refresh()});
+        client.activate();
+    }
+    const timer=setInterval(()=&gt;{if(!document.hidden)refresh(!!current||uncertain)},local?15000:8000);</code></pre></div>
+ <ol><li>WebSocket이 연결을 유지합니다. STOMP는 어떤 주제를 받을지 정합니다.</li><li>서버는 바뀐 공연 이름만 보냅니다. 예매 번호나 방문자 정보는 전송하지 않습니다.</li><li>공개 사이트는 HTTP API를 사용해 보이는 동안 8초마다 조회합니다. 직접 다시 조회도 가능합니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>로컬에서 브라우저 두 개로 같은 공연을 열고 한쪽에서 선점하세요. 실제 로컬 테스트에서 선점·결제·취소 중 STOMP 메시지를 수신했습니다.</p></div>
+ <details><summary>면접 연습　알림을 놓치면 좌석이 틀어지지 않나요?</summary><p>알림은 새로 읽으라는 신호입니다. 로컬은 15초 간격의 보조 조회도 수행하고 서버가 선점 직전에 다시 확인합니다. 현재 단순 STOMP 브로커의 알림은 해당 앱에 연결된 구독자에게 전달됩니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="8"> 공부한 단계로 표시</label><a href="#s9">다음 단계 →</a></div></section><section id="s9"><p class="part">TicketFlow　/　09단계</p><h2>Redis 대기열과 입장 순번</h2><p class="lead">먼저 들어온 사람이 새로고침해도 뒤로 밀리지 않게 합니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>이전에는 한도 초과 요청을 거절하는 방식이었습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/src/main/java/io/github/ryucho7/orderflow/playground/Receipts.java#L38-L41">orderflow / Receipts.java · 38–41행</a><button>복사</button></div><pre><code>        if (totals(visitor, false).orders() &gt;= 20 ||
+                db.queryForObject(&quot;select count(*) from playground.receipt&quot;, Integer.class) &gt;= 5000) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
+        }</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>예매는 공연마다 대기 순번과 입장권 만료 시간을 Sorted Set으로 관리합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Gate.java#L41-L47">ticketflow / Gate.java · 41–47행</a><button>복사</button></div><pre><code>        if not redis.call(&#x27;ZSCORE&#x27;,KEYS[2],who) then
+          if redis.call(&#x27;ZCARD&#x27;,KEYS[2])&gt;=10000 then return -1 end
+          redis.call(&#x27;ZADD&#x27;,KEYS[2],redis.call(&#x27;INCR&#x27;,KEYS[4]),who)
+        end
+        redis.call(&#x27;ZADD&#x27;,KEYS[3],now+90,who)
+        local free=slots-redis.call(&#x27;ZCARD&#x27;,KEYS[1])
+        if free&gt;0 then</code></pre></div>
+ <ol><li>처음 도착한 방문자만 증가하는 순번을 받습니다. Lua 스크립트 안에서 판단과 기록을 함께 처리합니다.</li><li>기본 동시 입장권은 공연당 40개입니다. 입장한 방문자는 60초간 다시 줄을 서지 않습니다.</li><li>대기 화면은 4초마다 순서를 확인합니다. 대기자가 90초간 응답하지 않으면 줄에서 빠집니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>queueAndTtl 테스트는 입장권 수를 1개로 줄입니다. 첫 사람은 0, 둘째는 1, 같은 둘째의 재확인도 1입니다. 대기열 테스트는 1만 명 실접속 검증과 구분합니다.</p></div>
+ <details><summary>면접 연습　입장하면 좌석이 보장되나요?</summary><p>입장권은 선점 요청을 보낼 기회입니다. 좌석이 남았는지는 DB가 판정합니다. 앞사람이 선택한 좌석은 입장 직후에도 사라질 수 있습니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="9"> 공부한 단계로 표시</label><a href="#s10">다음 단계 →</a></div></section><section id="s10"><p class="part">TicketFlow　/　10단계</p><h2>모의 결제와 승인 복구</h2><p class="lead">결제 승인은 됐는데 예매 완료 직전에 서버가 멈추면 어떻게 할까요?</p>
+ <h3>기존 코드에서 출발하기</h3><p>OrderFlow에서는 기존 주문을 잠근 후 첫 승인만 기록했습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/src/main/java/io/github/ryucho7/orderflow/order/application/OrderService.java#L69-L74">orderflow / OrderService.java · 69–74행</a><button>복사</button></div><pre><code>        Purchase order = orders.lockForPayment(tenant, id).orElseThrow(() -&gt; new OrderFailure(ORDER_NOT_FOUND));
+        switch (order.approve(amount, clock.instant())) {
+            case FIRST_APPROVAL -&gt; {
+                orders.recordApproval(tenant, id, order.paidAt());
+                deliveries.enqueue(id, scenario, order.paidAt());
+            }</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>예매에서는 접수·승인 원장·최종 확정을 별도로 커밋합니다. 뒤의 조건이 맞지 않으면 앞의 승인을 취소합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/TicketApi.java#L75-L78">ticketflow / TicketApi.java · 75–78행</a><button>복사</button></div><pre><code>        app.begin(user,id);
+        payment.record(user,id,in.decline());
+        return app.finish(id);
+    }</code></pre></div>
+ <ol><li>begin은 선점 만료 여부를 보고 PAYING으로 바꿉니다.</li><li>record는 예매 번호당 첫 승인 또는 거절만 기록합니다. finish가 원장을 보고 좌석을 확정합니다.</li><li>승인 직후 멈췄다면 작업이 기존 원장을 대조합니다. 이미 만료됐으면 VOID로 보상하고 타인의 자리를 건드리지 않습니다.</li></ol><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Reservations.java#L88-L92">ticketflow / Reservations.java · 88–92행</a><button>복사</button></div><pre><code>    private Booking.Ticket free(Booking b,List&lt;Seat&gt; set,String state) {
+        db.update(&quot;update mock_payment set result=&#x27;VOID&#x27; where id=? and result=&#x27;APPROVED&#x27;&quot;,b.id);
+        set.forEach(s-&gt;s.release(b.id));
+        b.state=state;
+        event(b);</code></pre></div><div class="exercise"><strong>직접 확인하기</strong><p>선점한 뒤 승인 거절 상황 연습을 체크하고 모의 결제하세요. 좌석이 열리고 내역에는 거절이 남습니다. 별도 테스트로 승인 직후 중단과 만료도 재현했습니다.</p></div>
+ <details><summary>면접 연습　이 방식은 실제 PG 연동인가요?</summary><p>같은 PostgreSQL 안에서 별도 트랜잭션으로 사가의 보상 패턴을 연습합니다. 실제 결제사 호출과 지급은 없습니다. 외부 연동에는 결제사 원장 대조와 취소 결과 확인이 더 필요합니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="10"> 공부한 단계로 표시</label><a href="#s11">다음 단계 →</a></div></section><section id="s11"><p class="part">TicketFlow　/　11단계</p><h2>Kafka와 트랜잭션 아웃박스</h2><p class="lead">예매를 저장했는데 이벤트를 보내지 못하면 어떻게 할까요?</p>
+ <h3>기존 코드에서 출발하기</h3><p>이전 주문은 최초 승인과 전송 등록을 함께 처리했습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/src/main/java/io/github/ryucho7/orderflow/order/application/OrderService.java#L72-L74">orderflow / OrderService.java · 72–74행</a><button>복사</button></div><pre><code>                orders.recordApproval(tenant, id, order.paidAt());
+                deliveries.enqueue(id, scenario, order.paidAt());
+            }</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>TicketFlow도 좌석과 예약을 바꾸는 트랜잭션에서 outbox에 상태를 적습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Reservations.java#L27-L29">ticketflow / Reservations.java · 27–29행</a><button>복사</button></div><pre><code>    private void event(Booking b) {
+        db.update(&quot;insert into outbox(booking,concert,state) values (?,?,?) on conflict do nothing&quot;,b.id,b.concert,b.state);
+    }</code></pre></div>
+ <ol><li>발송 작업은 미전송 행을 순서대로 읽습니다.</li><li>Kafka가 켜져 있으면 브로커의 확인 뒤 sent를 기록합니다. 소비자가 처리하기 전일 수도 있습니다.</li><li>중간에 끊겨 같은 이벤트가 다시 와도 processed의 seq 기본 키가 중복을 막습니다.</li></ol><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Dispatch.java#L43-L47">ticketflow / Dispatch.java · 43–47행</a><button>복사</button></div><pre><code>                if(enabled)kafka.send(&quot;ticket-state&quot;,seq,text).get(4,TimeUnit.SECONDS);
+                else receive(text);
+                bus.convertAndSend(&quot;/topic/seats&quot;,row.get(&quot;concert&quot;).toString());
+                app.db().update(&quot;update outbox set sent=true where seq=?&quot;,Long.parseLong(seq));
+            }catch(Exception later){</code></pre></div><div class="exercise"><strong>직접 확인하기</strong><p>Compose 전체 환경의 ticket-state 토픽과 processed를 확인하세요. 로컬에서 HELD, PAYING, PAID, CANCELLED 네 상태를 확인했습니다. 시드니 단일 서버는 같은 소비 함수를 내부 호출합니다.</p></div>
+ <details><summary>면접 연습　정확히 한 번 전송을 보장하나요?</summary><p>발송 확인 직후 중단되면 다시 전달될 수 있습니다. 소비 기록으로 중복을 제거합니다. 현재 키는 개별 이벤트 번호이므로 파티션 사이의 주문별 순서는 보장하지 않습니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="11"> 공부한 단계로 표시</label><a href="#s12">다음 단계 →</a></div></section><section id="s12"><p class="part">TicketFlow　/　12단계</p><h2>Elasticsearch 공연 자동완성</h2><p class="lead">공연 제목 중간의 단어와 장르로 공연을 찾습니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>정산 화면은 미리 정의한 사유를 골라 조회했습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/settlementflow/blob/7c87a0c92ef15b01ed3074fe6bf361fb36d15200/src/main/java/io/github/ryucho7/settlement/ReportApi.java#L50-L53">settlementflow / ReportApi.java · 50–53행</a><button>복사</button></div><pre><code>        if (store&lt;0 || store&gt;3 || !CODES.contains(reason) ||
+            (day!=null &amp;&amp; (day.getYear()!=2026 || day.getMonthValue()!=1))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>공연 화면은 입력을 잠시 기다렸다가 검색하고 앞선 입력의 응답은 버립니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Search.java#L41-L46">ticketflow / Search.java · 41–46행</a><button>복사</button></div><pre><code>            var hits=client.post().uri(&quot;/ticketflow/_search&quot;).body(Map.of(&quot;query&quot;,Map.of(&quot;term&quot;,Map.of(&quot;words.keyword&quot;,term))))
+                .retrieve().body(JsonNode.class).path(&quot;hits&quot;).path(&quot;hits&quot;);
+            var ids=new HashSet&lt;String&gt;();
+            hits.forEach(h-&gt;ids.add(h.path(&quot;_id&quot;).asText()));
+            return Concert.ALL.stream().filter(c-&gt;ids.contains(c.id())).toList();
+        }catch(RuntimeException offline){ready.set(false);}</code></pre></div>
+ <ol><li>세 가지 제목과 장르를 부분 문자열로 나누어 저장합니다.</li><li>Elasticsearch는 words.keyword에 일치하는 문서를 찾고 앱은 허용된 공연 목록에서 해당 ID만 반환합니다.</li><li>시드니 서버는 세 건을 메모리에서 직접 찾습니다. 로컬 검색 서비스 오류 때도 같은 결과를 제공하도록 합니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>달빛 또는 재즈를 입력하세요. 로컬 색인 3건 중 달빛에 해당하는 결과 한 건을 확인했습니다.</p></div>
+ <details><summary>면접 연습　공연이 수십만 개여도 같은 방식이 좋을까요?</summary><p>제목의 모든 부분 문자열을 만들면 길이에 따라 색인 비용이 빠르게 늘어납니다. 실제 대규모 카탈로그에서는 n-gram 분석기와 검색 품질, 색인 크기를 함께 측정해야 합니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="12"> 공부한 단계로 표시</label><a href="#s13">다음 단계 →</a></div></section><section id="s13"><p class="part">TicketFlow　/　13단계</p><h2>k6로 조회 성능 비교</h2><p class="lead">좌석 상태와 결제 여부를 같은 시점에 한 번만 읽어 봅니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>첫 구현은 좌석을 조회하고 시각과 결제 상태를 따로 읽었습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/cca0274c542e1f2d27af15374ea0acf467e4e6a9/src/main/java/io/github/ryucho7/ticketflow/TicketApi.java#L52-L58">ticketflow / TicketApi.java · 52–58행</a><button>복사</button></div><pre><code>        var seats=app.seats().findByConcertOrderByLabel(show);
+        Instant now=app.now();
+        Set&lt;UUID&gt; paid=new HashSet&lt;&gt;();
+        app.bookings().findAllById(seats.stream().filter(s-&gt;s.busy(now)).map(s-&gt;s.booking).toList())
+                .forEach(b-&gt;{if(b.state.equals(&quot;PAID&quot;))paid.add(b.id);});
+        return seats.stream().map(s-&gt;new Place(s.label,!s.busy(now)?&quot;FREE&quot;:paid.contains(s.booking)?&quot;PAID&quot;:&quot;HELD&quot;,
+                concert.quote(List.of(s.label)))).toList();</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>개선한 쿼리는 좌석과 예매를 한 번에 조인합니다. 사용자에게 필요한 위치와 상태만 반환합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Inventory.java#L12-L16">ticketflow / Inventory.java · 12–16행</a><button>복사</button></div><pre><code>        select s.label, case when s.expires is null or s.expires&lt;=statement_timestamp() then &#x27;FREE&#x27;
+                       when b.state=&#x27;PAID&#x27; then &#x27;PAID&#x27; else &#x27;HELD&#x27; end
+        from seat s left join booking b on s.booking=b.id
+        where s.concert=:show order by s.label
+        &quot;&quot;&quot;,nativeQuery=true)</code></pre></div>
+ <ol><li>로컬 Compose에서 8명이 총 240번 조회했습니다. 매번 48석과 응답 상태를 확인합니다.</li><li>예열 후 측정한 중앙값은 3.88ms에서 3.05ms, p95는 8.82ms에서 3.64ms로 바뀌었습니다.</li><li>두 측정 모두 240회 성공했습니다. 인터넷·시드니 왕복이나 동시 결제의 속도는 이 수치에 포함되지 않습니다.</li></ol><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/ops/load.js#L4-L9">ticketflow / load.js · 4–9행</a><button>복사</button></div><pre><code>export const options={vus:8,iterations:240,thresholds:{checks:[&#x27;rate==1&#x27;],http_req_duration:[&#x27;p(95)&lt;1000&#x27;]}};
+export default function(){
+    const r=http.get(&#x27;http://app:18280/api/seats?show=dawn&#x27;,{headers:{&#x27;X-Visit&#x27;:&#x27;a&#x27;.repeat(64)}});
+    check(r,{&#x27;48석 조회 성공&#x27;:v=&gt;v.status===200&amp;&amp;v.json().length===48});
+    sleep(0.15);
+}</code></pre></div><div class="exercise"><strong>직접 확인하기</strong><p>로컬에서 docker compose --profile load run --rm --no-deps k6를 실행합니다. 실행마다 값이 달라지므로 요청 수, 오류 비율과 결과도 비교하세요.</p></div>
+ <details><summary>면접 연습　평균보다 p95를 같이 보는 이유는요?</summary><p>전체 요청 중 느린 쪽이 얼마나 기다리는지 보려는 목적입니다. 단일 실험 결과를 처리량 한계나 향후 응답 보장으로 해석하지 않습니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="13"> 공부한 단계로 표시</label><a href="#s14">다음 단계 →</a></div></section><section id="s14"><p class="part">TicketFlow　/　14단계</p><h2>Kubernetes에서 두 앱 실행하기</h2><p class="lead">컨테이너 두 개가 서로 다른 서버라고 생각하고 같은 자리를 요청합니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>Compose에서는 앱 하나에 DB와 Redis 주소를 지정합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/compose.yaml#L16-L23">ticketflow / compose.yaml · 16–23행</a><button>복사</button></div><pre><code>  app:
+    image: ticketflow:lab
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_started}
+    environment:
+      BIND: 0.0.0.0</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>Kubernetes는 Deployment로 앱의 목표 개수를 지정하고 Service가 이름으로 연결합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/ops/kind.yaml#L78-L87">ticketflow / kind.yaml · 78–87행</a><button>복사</button></div><pre><code>  replicas: 2
+  selector:
+    matchLabels: {part: app}
+  strategy: {rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {part: app}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app</code></pre></div>
+ <ol><li>로컬 전용 kind 클러스터에 앱 2개, DB와 Redis를 각각 1개 띄웠습니다.</li><li>준비 상태 검사가 성공해야 요청을 받고, 생존 상태 검사는 기동 시간을 기다린 뒤 시작합니다.</li><li>두 파드에 같은 공연 B6 요청을 각각 보내 성공 1건과 충돌 1건을 확인했습니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>kubectl -n ticketflow get deploy에서 앱의 READY가 2/2인지 확인합니다. 전용 실습 컨텍스트에서만 실행합니다.</p></div>
+ <details><summary>면접 연습　앱이 두 개면 전체 장애를 막을 수 있나요?</summary><p>한 노드에 두 파드가 있고 DB와 Redis도 한 개씩입니다. 서버 전체 장애나 저장소 장애를 견디는 구성은 별도입니다. 시드니에는 EC2 한 대를 유지합니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="14"> 공부한 단계로 표시</label><a href="#s15">다음 단계 →</a></div></section><section id="s15"><p class="part">TicketFlow　/　15단계</p><h2>Prometheus와 Grafana 모니터링</h2><p class="lead">예매가 느려진 것과 예매 자체가 거절된 것을 구분합니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>주문 프로젝트도 내부 관리 포트의 지표를 수집했습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/observability/prometheus.yml#L3-L8">orderflow / prometheus.yml · 3–8행</a><button>복사</button></div><pre><code>  scrape_interval: 5s
+  scrape_timeout: 3s
+scrape_configs:
+  - job_name: orders
+    metrics_path: /actuator/prometheus
+    static_configs:</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>TicketFlow에서는 상태별 이벤트 처리 횟수도 기록합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/main/java/io/github/ryucho7/ticketflow/Dispatch.java#L58-L60">ticketflow / Dispatch.java · 58–60행</a><button>복사</button></div><pre><code>        if(app.db().update(&quot;insert into processed(seq,state) values (?,?) on conflict do nothing&quot;,Long.parseLong(pair[0]),pair[1])==1)
+            metrics.counter(&quot;ticket.transitions&quot;,&quot;state&quot;,pair[1]).increment();
+    }</code></pre></div>
+ <ol><li>Prometheus가 앱의 지표를 5초 간격으로 읽습니다.</li><li>Grafana 예매 흐름 화면에서 앱 상태, 상태 전환, 좌석 조회 p95와 서버 오류를 확인합니다.</li><li>409는 좌석 충돌일 수 있습니다. 5xx는 서비스 상태와 DB·Redis 연결을 확인합니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>전체 로컬 구성에서 Prometheus의 up 값이 1이고 Grafana 저장소가 정상인 것을 확인했습니다. Grafana는 127.0.0.1의 13073 포트, Prometheus는 19073 포트입니다.</p></div>
+ <details><summary>면접 연습　예매 성공 수와 이벤트 수가 항상 같나요?</summary><p>한 주문이 여러 상태를 지나며 발송 지연도 있습니다. 표시한 값은 처리한 상태 이벤트 수입니다. 최종 예매 건수는 예매 원장과 대조합니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="15"> 공부한 단계로 표시</label><a href="#s16">다음 단계 →</a></div></section><section id="s16"><p class="part">TicketFlow　/　16단계</p><h2>Terraform과 시드니 자동 배포</h2><p class="lead">일반 사용자는 HTTPS로만 예매하고 운영자는 별도 관리 경로를 사용합니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>카페 실습도 EC2의 메타데이터 토큰을 요구했습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/infra/aws/lab.yaml#L107-L112">orderflow / lab.yaml · 107–112행</a><button>복사</button></div><pre><code>      InstanceType: t3.small
+      IamInstanceProfile: !Ref Profile
+      MetadataOptions:
+        HttpTokens: required
+        HttpPutResponseHopLimit: 1
+      NetworkInterfaces:</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>새 실습은 Terraform이 전용 CloudFormation 스택을 관리하고 기존 GitHub OIDC 공급자만 공유합니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/infra/main.tf#L14-L20">ticketflow / main.tf · 14–20행</a><button>복사</button></div><pre><code>resource &quot;aws_cloudformation_stack&quot; &quot;ticket&quot; {
+  name          = &quot;ryucho7-ticketflow&quot;
+  parameters    = { RuntimeHash = var.runtime_hash }
+  capabilities  = [&quot;CAPABILITY_IAM&quot;]
+  template_body = replace(replace(file(&quot;${path.module}/ticket.yaml&quot;), &quot;RELAY_SOURCE&quot;, indent(10, file(&quot;${path.module}/edge.py&quot;))), &quot;INSTALL_SCRIPT&quot;, indent(10, file(&quot;${path.module}/install.sh&quot;)))
+  lifecycle { prevent_destroy = true }
+}</code></pre></div>
+ <ol><li>VPC와 EC2, DB·Redis, 전용 배포 버킷은 카페와 분리했습니다. Lambda에서 앱 포트로만 연결합니다.</li><li>GitHub Actions가 검증한 JAR을 올립니다. 저장소와 main 브랜치를 제한한 임시 역할로 SSM 배포 문서를 실행합니다.</li><li>서버는 실행 파일의 해시와 배포 순서를 검사하고 좌석 조회가 성공해야 완료로 기록합니다. 단일 앱 교체 중 일시 중단이 가능합니다.</li></ol><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/.github/workflows/verify.yml#L61-L66">ticketflow / verify.yml · 61–66행</a><button>복사</button></div><pre><code>          sha=$(sha256sum ticketflow.jar | cut -d&#x27; &#x27; -f1)
+          aws s3 cp ticketflow.jar &quot;s3://$BUCKET/jars/$sha.jar&quot; --only-show-errors
+          serial=$((GITHUB_RUN_NUMBER*100+GITHUB_RUN_ATTEMPT))
+          # 한 번 보낸 명령의 결과만 확인한다. 이전 배포는 순서 번호로 차단한다.
+          id=$(AWS_MAX_ATTEMPTS=1 aws ssm send-command --instance-ids &quot;$HOST&quot; --document-name &quot;$DOC&quot; --parameters &quot;Digest=$sha,Sequence=$serial&quot; --query Command.CommandId --output text)
+          for i in $(seq 1 75); do</code></pre></div><div class="exercise"><strong>직접 확인하기</strong><p>공개 URL로 들어가 공연을 조회하세요. Terraform 상태 파일에는 내부 정보가 포함되므로 Git에 넣지 않습니다. 시드니 스택은 이미 실행 중으로 추가 생성할 필요가 없습니다.</p></div>
+ <details><summary>면접 연습　기존 카페 인스턴스와 분리한 이유는요?</summary><p>공연 예매의 변경이나 메모리 사용이 주문·정산 앱에 직접 영향을 주지 않게 하기 위해서입니다. 별도 서버와 AWS 사용 요금은 계속 발생합니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="16"> 공부한 단계로 표시</label><a href="#s17">다음 단계 →</a></div></section><section id="s17"><p class="part">TicketFlow　/　17단계</p><h2>React와 TypeScript 예매 체험</h2><p class="lead">좌석을 표시한 뒤에도 누가 먼저 확보할지 알 수 없습니다.</p>
+ <h3>기존 코드에서 출발하기</h3><p>커피 화면에서는 수량 변경과 주문 동작을 직접 연결했습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/bab2e227b537eb72804529aae5319120a4f0b6c2/demo/app.js#L35-L38">orderflow / app.js · 35–38행</a><button>복사</button></div><pre><code>byId(&#x27;plus&#x27;).onclick=()=&gt;{cups++;receipt()};
+byId(&#x27;minus&#x27;).onclick=()=&gt;{cups--;receipt()};
+// 공개 사이트만 HTTPS로 호출한다. 내려받은 HTML은 기존 오프라인 모의 실습으로 유지한다.
+const online=location.origin===&#x27;https://ryucho7.github.io&#x27;;</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>예매 화면은 선택, 입장 대기, 선점, 결제 중, 완료를 구분합니다. 클릭 직후 다른 요청이 겹치지 않게 막습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/ui/main.tsx#L103-L112">ticketflow / main.tsx · 103–112행</a><button>복사</button></div><pre><code> async function commit(action:&#x27;hold&#x27;|&#x27;pay&#x27;|&#x27;cancel&#x27;){
+    if(lock.current||uncertain)return;
+    lock.current=true;epoch.current++;setBusy(true);note(&#x27;서버에 확인하고 있어요.&#x27;);
+    const id=current?.id??crypto.randomUUID();
+    let wrote=false;
+    try{
+        if(action===&#x27;hold&#x27;){
+            const {rank:n}=await api&lt;{rank:number}&gt;(&#x27;enter&#x27;,{show});
+            setRank(n);
+            if(n){note(&#x27;입장 순서를 기다리고 있어요.&#x27;);return;}</code></pre></div>
+ <ol><li>화면에서 고른 좌석은 picked 배열에만 들어갑니다. 서버가 선점에 응답해야 내 예약이 됩니다.</li><li>X-Visit은 현재 브라우저 탭의 sessionStorage에 저장합니다. 같은 탭에서 새로고침하면 복구할 수 있습니다.</li><li>요청이 불확실하면 예약 내역을 먼저 확인합니다. 모의 결제를 자동 반복하지 않습니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>공개 사이트에서 B2와 B3를 선택하고 선점 → 모의 결제 → 취소를 눌러 보세요. 예매한 자리와 취소한 자리가 지도에서 어떻게 바뀌는지 확인합니다.</p></div>
+ <details><summary>면접 연습　실시간 화면인데 왜 충돌이 나나요?</summary><p>조회 이후 다른 방문자가 먼저 선점할 수 있습니다. 화면은 선택을 돕고 최종 경쟁은 DB에서 해결합니다. 409를 받으면 좌석을 새로 확인합니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="17"> 공부한 단계로 표시</label><a href="#s18">다음 단계 →</a></div></section><section id="s18"><p class="part">TicketFlow　/　18단계</p><h2>포트폴리오와 면접 설명</h2><p class="lead">면접에서는 사용한 도구보다 한 자리를 두 명에게 주지 않기 위해 무엇을 검증했는지 먼저 설명해 보세요.</p>
+ <h3>기존 코드에서 출발하기</h3><p>주문 프로젝트는 같은 주문 번호를 다시 보낼 때 기존 건을 확인했습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/src/main/java/io/github/ryucho7/orderflow/playground/Receipts.java#L31-L36">orderflow / Receipts.java · 31–36행</a><button>복사</button></div><pre><code>        if (!previous.isEmpty()) {
+            var row = previous.get(0);
+            if (!Boolean.TRUE.equals(row.get(&quot;valid&quot;)) || ((Number) row.get(&quot;cups&quot;)).intValue() != cups) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT);
+            }
+            return totals(visitor, false);</code></pre></div>
+ <h3>예매에서는 이렇게 달라집니다</h3><p>TicketFlow는 서로 다른 주문이 같은 좌석을 얻으려는 상황과 승인 이후 중단까지 다룹니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/ticketflow/blob/f2dabb29ffb9e7aa17d956364c53debd4e7897f5/src/test/java/io/github/ryucho7/ticketflow/TicketTest.java#L107-L117">ticketflow / TicketTest.java · 107–117행</a><button>복사</button></div><pre><code>    @Test void approvalPastDeadlineIsVoided(){
+        var id=UUID.randomUUID();
+        app.hold(&quot;late&quot;,id,show,List.of(&quot;F6&quot;));
+        app.begin(&quot;late&quot;,id);
+        payment.record(&quot;late&quot;,id,false);
+        app.db().update(&quot;update booking set expires=now()-interval &#x27;1 second&#x27; where id=?&quot;,id);
+        app.finish(id);
+        assertEquals(&quot;VOID&quot;,app.db().queryForObject(&quot;select result from mock_payment where id=?&quot;,String.class,id));
+        assertEquals(&quot;EXPIRED&quot;,app.bookings().recent(&quot;late&quot;).getFirst().state);
+        assertNull(app.seats().findById(&quot;dawn-F6&quot;).orElseThrow().booking);
+    }</code></pre></div>
+ <ol><li>문제부터 설명합니다. 서로 다른 두 사람이 동시에 B3를 눌렀습니다.</li><li>구현을 설명합니다. Redis 대기열과 잠금으로 진입을 조절하고 DB에서 좌석 소유권과 만료 시각을 재확인합니다.</li><li>검증과 한계를 말합니다. 로컬 12개 요청 중 1개만 성공했고 공개 브라우저 두 개에서도 성공 1건과 충돌 1건을 확인했습니다. 실제 결제는 하지 않았습니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>첫 문장은 30초로 연습하고, 앞 장의 면접 질문을 열어 꼬리 질문에 답해 보세요. 코드 제목을 누르면 해당 버전의 GitHub 소스가 열립니다.</p></div>
+ <details><summary>면접 연습　다음 운영 단계에서 우선 개선할 것은요?</summary><p>실제 PG 원장 대조와 실패한 보상 재처리, 다중 노드의 공유 알림 경로, 백업과 복구 훈련을 우선하겠습니다. 실습에서 확인한 240회의 조회 결과만으로 대규모 실서비스 운영을 주장하지 않겠습니다.</p></details>
+ <div class="next"><label><input type="checkbox" data-lesson="18"> 공부한 단계로 표시</label><a href="#top">처음으로 ↑</a></div></section>
+<footer><a href="https://ryucho7.github.io/#ticketflow">포트폴리오로 돌아가기 ↗</a></footer></main></div>
+<script>
+// 학습 완료 여부만 보관한다. 저장을 차단한 브라우저에서도 본문은 읽을 수 있다.
+const all=s=>[...document.querySelectorAll(s)], one=s=>document.querySelector(s);
+const list=all('nav a'), boxes=all('[data-lesson]'), key='ticketflow.lessons.v1.';
+function progress(){
+ const n=boxes.filter(x=>x.checked).length;
+ one('progress').value=n;one('#count').textContent=n+' / 18';
+ boxes.forEach((x,i)=>list[i].classList.toggle('done',x.checked))
+}
+boxes.forEach(x=>{
+ try{x.checked=localStorage.getItem(key+x.dataset.lesson)==='1'}catch{}
+ x.onchange=()=>{try{localStorage.setItem(key+x.dataset.lesson,x.checked?'1':'0')}catch{}progress()}
+});progress();
+// 작은 화면에서는 목차를 접은 뒤 선택한 장으로 이동한다.
+function menu(open){
+ one('#nav').classList.toggle('open',open);one('#menu').setAttribute('aria-expanded',open);
+ one('#menu').textContent=open?'목차 닫기':'목차 열기'
+}
+one('#menu').onclick=()=>menu(!one('#nav').classList.contains('open'));
+all('aside a').forEach(a=>a.onclick=()=>menu(false));
+const lessons=all('section');
+let current=-1;
+function mark(){
+ const i=lessons.filter(s=>s.getBoundingClientRect().top<innerHeight*.35).length-1;
+ if(current===i)return;
+ current=i;list.forEach((a,j)=>{a.classList.toggle('on',i===j);if(i===j)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+ if(i>=0 && innerWidth>940){
+ const a=list[i],bar=one('aside');
+ if(a.offsetTop<bar.scrollTop||a.offsetTop+a.offsetHeight>bar.scrollTop+bar.clientHeight)bar.scrollTop=a.offsetTop-100;
+ }
+}
+addEventListener('scroll',mark,{passive:true});mark();
+// 원문을 그대로 복사한다. 파일을 직접 연 환경에서 권한이 없으면 선택 상태로 둔다.
+all('.code button').forEach(b=>b.onclick=async()=>{
+ const code=b.closest('.code').querySelector('code');
+ try{await navigator.clipboard.writeText(code.textContent);b.textContent='복사됨'}
+ catch{const r=document.createRange();r.selectNodeContents(code);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='직접 복사'}
+ setTimeout(()=>b.textContent='복사',1800)
+});
+// 서버와 분리된 체험에서 한 좌석의 소유자만 기억한다.
+let owner='';
+all('[data-guest]').forEach(b=>b.onclick=()=>{
+ const name=b.dataset.guest;
+ one('output').textContent=owner?(owner===name?name+' 님이 이미 선점했습니다. 시간은 그대로입니다.':name+' 님은 선점할 수 없습니다. '+owner+' 님이 먼저 확보했습니다. (409)'):'B3 · '+name+' 님 선점 성공 (200)';
+ if(!owner)owner=name;
+});
+one('#expire').onclick=()=>{owner='';one('output').textContent='B3 · 5분 경과, 다시 선택 가능'};
+let closed=[];
+addEventListener('beforeprint',()=>{closed=all('details:not([open])');closed.forEach(d=>d.open=true)});
+addEventListener('afterprint',()=>closed.forEach(d=>d.open=false));
+</script></body></html>

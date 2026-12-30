@@ -93,3 +93,7 @@ footer{font-size:14px;color:var(--sub)}
 }
 @media(max-width:365px){.poster b{font-size:14px}.legend{font-size:12px;gap:5px}.foot{font-size:12px}.chosen strong{padding:6px 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 모바일에서도 학습 자료와 원문 링크의 터치 영역을 확보한다. */
+footer{flex-wrap:wrap;gap:8px 16px}
+footer a{display:inline-flex;align-items:center;min-height:48px}
+@media(max-width:560px){footer span{width:100%}}

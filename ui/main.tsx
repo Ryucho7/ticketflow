@@ -182,7 +182,10 @@ function App(){
  <section id="history"><h2>내 예매 내역</h2>
  {!history.length?<p>이 탭에서 선점한 좌석과 처리 결과가 여기에 표시돼요.</p>:history.map(t=><div className="line" key={t.id}><b>{names[t.state]}</b><span>{({dawn:'새벽의 정원',wave:'파도의 온도',moon:'달빛 산책'} as Record<string,string>)[t.concert]} · {t.seats.join(', ')}</span><span>{won(t.amount)}</span><small>#{t.id.slice(0,8).toUpperCase()}</small></div>)}
  </section></main>
- <footer>가상 공연 예매 실습 · Ryucho7 <a href="https://github.com/Ryucho7/ticketflow">구현 소스</a></footer>
+ <footer><span>가상 공연 예매 실습 · Ryucho7</span>
+   <a href="https://ryucho7.github.io/ticketflow/guide.html">18단계 실습 가이드</a>
+   <a href="https://github.com/Ryucho7/ticketflow">구현 소스</a>
+ </footer>
  </>
 }
 createRoot(document.getElementById('root')!).render(<App/>);
