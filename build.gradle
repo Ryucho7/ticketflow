@@ -1,0 +1,31 @@
+// 기존 두 앱의 Java 21과 Gradle 버전을 유지하고 좌석 실습 의존성을 추가한다.
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+}
+group='io.github.ryucho7'
+version='1.0.0'
+repositories { mavenCentral() }
+java { toolchain { languageVersion=JavaLanguageVersion.of(21) } }
+dependencies {
+    implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    implementation 'org.redisson:redisson:3.45.1'
+    implementation 'org.springframework.kafka:spring-kafka'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+    runtimeOnly 'org.postgresql:postgresql'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.testcontainers:postgresql'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding='UTF-8'
+    options.compilerArgs.add('-parameters')
+}
+test { useJUnitPlatform() }
+jar { enabled=false }
+bootJar { archiveFileName='ticketflow.jar' }

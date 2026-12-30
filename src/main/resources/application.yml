@@ -1,0 +1,33 @@
+# 로컬 포트와 비밀 설정을 분리한다. 실습용 DB와 Redis에는 외부 포트를 열지 않는다.
+server:
+  port: 18280
+  address: ${BIND:127.0.0.1}
+  error:
+    include-message: never
+spring:
+  datasource:
+    url: ${TICKET_DB:jdbc:postgresql://localhost:15472/ticket}
+    username: ticket
+    password: ${TICKET_PASSWORD}
+    hikari:
+      maximum-pool-size: 8
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  kafka:
+    bootstrap-servers: ${KAFKA_HOST:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 2500
+management:
+  endpoints.web.exposure.include: health,prometheus
+  metrics.distribution.percentiles-histogram.http.server.requests: true
+  endpoint.health.probes.enabled: true
+ticket:
+  redis: ${TICKET_REDIS:redis://127.0.0.1:16382}
+  slots: ${SLOTS:40}
+  search: ${SEARCH_URL:}
+  kafka: ${ENABLE_KAFKA:false}
+  origin: ${WEB_ORIGIN:http://localhost:5173}

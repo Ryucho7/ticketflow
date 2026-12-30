@@ -1,0 +1,19 @@
+# 빌드 결과, 인증 정보와 로컬 실습 상태는 배포하지 않는다.
+.gradle/
+build/
+out/
+node_modules/
+dist/
+.taste-skill/
+.env*
+*.tfstate*
+.terraform/
+*.tfvars
+*.pem
+*.key
+.idea/
+*.log
+*.kubeconfig
+*.zip
+*.jar
+!gradle/wrapper/gradle-wrapper.jar

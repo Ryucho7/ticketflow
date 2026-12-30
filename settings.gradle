@@ -1,0 +1,2 @@
+// 프로젝트 이름은 실행 JAR과 컨테이너에서 함께 쓴다.
+rootProject.name='ticketflow'
