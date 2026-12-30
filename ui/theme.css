@@ -1,0 +1,95 @@
+/* 공연 포스터와 좌석, 종이 예매표를 같은 화면에 둔다. 상태는 색과 접근 가능한 이름으로 구분한다. */
+@font-face{font-family:Pretendard;src:url('/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{font:16px/1.55 Pretendard,system-ui,sans-serif;color:#132f2b;background:#f1f3ef;--dark:#123a34;--accent:#096950;--ink:#172f29;--line:#d5ddd5;--sub:#51665d}
+*{box-sizing:border-box}
+body,p,h1,h2{margin:0}
+a{color:var(--accent);text-underline-offset:4px}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;background:none;padding:0}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #266eca;outline-offset:3px}
+main,header,footer{width:min(1120px,92%);margin:auto}
+header,footer,.top,.foot,.stub,.sum,.line{display:flex;justify-content:space-between;align-items:center;gap:16px}
+header{padding:18px 0;border-bottom:1px solid var(--line);gap:32px}
+header a{display:flex;align-items:center;min-height:46px;text-decoration:none;font-weight:650;color:var(--ink)}
+.logo{gap:9px;font:780 28px Figtree,sans-serif;letter-spacing:-.035em;margin-right:auto}
+main>.top{margin:30px 0 18px}
+h1,h2{line-height:1.25;letter-spacing:-.035em}
+h1{font-size:34px}h2{font-size:23px}
+input[type=search]{border:1px solid #b8c8be;background:#fff;border-radius:30px;padding:10px 18px;min-height:46px;width:255px}
+.posters{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;min-height:98px;margin-bottom:24px}
+.poster{border:1px solid var(--line);border-radius:16px;background:#fff;display:flex;align-items:center;text-align:left;gap:18px;overflow:hidden;padding:9px}
+.poster b{display:block;font-size:21px;letter-spacing:-.03em}
+.poster small{color:var(--sub);font-size:15px}
+.poster[aria-pressed=true]{border:2px solid var(--accent);padding:8px;background:#f6fff9}
+.poster:enabled:hover{border-color:var(--accent)}
+.art{width:70px;flex:none;border-radius:10px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(330px,1fr);gap:24px;align-items:start}
+.map,aside{border-radius:22px;background:white;border:1px solid var(--line);overflow:hidden}
+.map{padding:26px 34px 10px}
+.map .top span{font-size:15px;font-weight:600;color:var(--accent)}
+.stage{width:76%;margin:24px auto 20px;text-align:center;letter-spacing:.28em;padding:9px;line-height:1;font:700 14px Figtree,sans-serif;background:#e1e9e4;color:#46605a;clip-path:polygon(0 0,100% 0,94% 100%,6% 100%)}
+.grid{max-width:520px;margin:auto;min-height:282px}
+.row{display:grid;grid-template-columns:20px repeat(4,minmax(0,1fr)) 24px repeat(4,minmax(0,1fr)) 20px;align-items:center}
+.row b{font:700 15px Figtree,sans-serif;color:var(--sub)}
+.row button:nth-child(6){grid-column:7}
+.row button{position:relative;isolation:isolate;min-height:47px;font:680 16px Figtree,sans-serif;font-variant-numeric:tabular-nums}
+.row button:before,.legend i{content:"";position:absolute;z-index:-1;inset:4px 6px;border-radius:11px 11px 6px 6px;background:var(--seat);box-shadow:inset 0 -4px #16362c20;transition:transform .16s}
+.row button:enabled:hover:before{transform:translateY(-3px)}
+.FREE{--seat:#bce8d0;color:#154d3b}
+.mine{--seat:#075b48;color:white}
+.HELD{--seat:#f8ce87;color:#674100}
+.PAID{--seat:#dde0df;color:#545e59;text-decoration:line-through}
+.legend{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin:22px 0 16px;color:var(--sub);font-size:14px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{position:static;z-index:0;width:16px;height:16px;border-radius:5px 5px 3px 3px}
+.foot{border-top:1px solid var(--line);padding-top:6px;color:var(--sub);font-size:14px}
+.foot button{min-height:46px;color:var(--accent);font-weight:700}
+.stub{background:var(--dark);color:white;padding:20px 28px;font-weight:650}
+.stub span:last-child{font-size:15px;color:#ffe4a5}
+.paper{padding:28px}
+.paper h2{font-size:29px;margin-bottom:4px}
+.paper p,.notice,#history p{color:var(--sub)}
+.chosen{margin:26px 0 12px;min-height:42px;display:flex;align-items:center;gap:8px;font-weight:600}
+.chosen strong{background:#e1f3e7;color:#155649;border-radius:8px;padding:8px 13px;font:700 18px Figtree,sans-serif}
+.time b{float:right;color:#9e451f;font-variant-numeric:tabular-nums}
+.sum{position:relative;border-top:2px dashed #c8d6ce;margin:26px -28px 8px;padding:22px 28px 14px}
+.sum:before,.sum:after{content:"";position:absolute;background:#f1f3ef;border:1px solid var(--line);width:28px;height:28px;border-radius:50%;top:-16px;left:-15px}
+.sum:after{left:auto;right:-15px}
+.sum b{font-size:29px;letter-spacing:-.035em}
+.go,.back{width:100%;border-radius:13px;min-height:56px;background:#0b664e;color:white;font-weight:700;font-size:18px}
+.back{background:#e5eeea;color:#1f453b;margin-top:8px}
+.go:disabled,.back:disabled{background:#e1e7e3;color:#617269}
+.go:enabled:hover{background:#064935}
+label{display:flex;gap:8px;align-items:center;min-height:48px;margin-bottom:6px}
+input[type=checkbox]{accent-color:var(--accent);width:19px;height:19px}
+.notice{font-size:15px;margin-top:16px;min-height:46px}
+#history{margin:32px 0 50px}
+#history h2{margin-bottom:16px}
+.line,footer{border-top:1px solid var(--line);padding:18px 0}
+.line{display:grid;grid-template-columns:1fr 2fr 1fr auto}
+footer{font-size:14px;color:var(--sub)}
+@media(max-width:960px){
+ .workspace{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px}
+ .map{padding:22px 16px 8px}.row button:before{inset:5px 3px}.poster{gap:10px}.poster b{font-size:18px}.poster small{font-size:13px}.art{width:55px}
+ .row{grid-template-columns:16px repeat(4,1fr) 12px repeat(4,1fr) 16px}.legend{gap:10px}.paper{padding:22px}
+}
+@media(max-width:790px){
+ .workspace{grid-template-columns:1fr}
+ .posters{gap:8px;min-height:auto}.poster{align-items:stretch;flex-direction:column}.art{width:100%;height:72px;background:var(--dark)}
+ .poster:nth-child(2) .art{background:#f68b5c}.poster:nth-child(3) .art{background:#283255}
+ .poster small{display:block}.line{grid-template-columns:1fr 1.5fr}
+}
+@media(max-width:580px){
+ header{gap:10px;padding:8px 0}.portfolio{display:none}.logo{font-size:24px}.logo svg{width:26px}
+ h1{font-size:25px}h2{font-size:21px}main>.top{margin:16px 0 12px;gap:6px}
+ input[type=search]{width:48%;padding:8px 12px;font-size:14px}
+ .posters{margin-bottom:14px}.poster,.poster[aria-pressed=true]{border-radius:10px;font-size:14px;gap:5px;padding:5px}.poster[aria-pressed=true]{padding:4px}.poster b{font-size:16px}.poster small{display:none}.art{height:62px;border-radius:6px}
+ .map{padding:16px 10px 4px}.stage{margin:16px auto 12px}.grid{min-height:238px}
+ .row{grid-template-columns:14px repeat(4,1fr) 8px repeat(4,1fr) 4px}
+ .row button{min-height:40px;font-size:14px}.row button:before{inset:3px 2px;border-radius:8px 8px 5px 5px}
+ .legend{gap:9px;font-size:13px;margin:12px 0}.legend i{width:12px;height:13px}.legend span{gap:4px}
+ .foot{font-size:13px;gap:3px}.paper{padding:20px}.stub{padding:16px 20px}
+}
+@media(max-width:365px){.poster b{font-size:14px}.legend{font-size:12px;gap:5px}.foot{font-size:12px}.chosen strong{padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

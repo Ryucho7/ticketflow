@@ -1,0 +1,45 @@
+# 고정된 Vite 산출물만 GitHub Pages에 올린다. AWS 키와 인프라 설정을 포함하지 않는다.
+name: TicketFlow Pages
+on:
+  push:
+    branches: [main]
+    paths: ['ui/**', '.github/workflows/pages.yml','docs/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ticket-pages
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: ui
+      - name: 학습 자료 한 파일만 추가
+        run: |
+          if test -f docs/TicketFlow_예매_실습_1단계부터_18단계까지.html; then
+            cp docs/TicketFlow_예매_실습_1단계부터_18단계까지.html ui/dist/guide.html
+          fi
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: ui/dist
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
