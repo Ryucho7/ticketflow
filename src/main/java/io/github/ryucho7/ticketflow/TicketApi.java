@@ -18,8 +18,10 @@ public class TicketApi {
     private final Gate gate;
     private final Payment payment;
     private final Search search;
-    public TicketApi(Reservations app,Gate gate,Payment payment,Search search){
+    private final SeatMap seatMap;
+    public TicketApi(Reservations app,Gate gate,Payment payment,Search search,SeatMap seatMap){
         this.app=app;this.gate=gate;this.payment=payment;this.search=search;
+        this.seatMap=seatMap;
     }
     static String owner(HttpServletRequest r){
         var keys=r.getHeaders("X-Visit");
@@ -48,8 +50,7 @@ public class TicketApi {
     public List<Place> map(@RequestParam String show,HttpServletRequest request){
         owner(request);
         Concert concert=Concert.of(show);
-        return app.seats().view(show).stream().map(row->new Place((String)row[0],(String)row[1],
-                concert.quote(List.of((String)row[0])))).toList();
+        return seatMap.view(concert);
     }
     @GetMapping("/mine")
     public List<Booking.Ticket> mine(HttpServletRequest request) {

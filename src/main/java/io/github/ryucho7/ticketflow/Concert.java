@@ -13,8 +13,13 @@ public record Concert(String id,String title,String genre,int price) {
         return ALL.stream().filter(c->c.id.equals(id)).findFirst()
                 .orElseThrow(()->new ResponseStatusException(BAD_REQUEST));
     }
-    /** A~C는 기본 가격, D~F는 1만 원 할인한다. */
+    /** 화면과 예매가 동일한 가격 규칙을 쓴다. 한 좌석의 조회에는 목록을 만들지 않는다. */
+    int seatPrice(String label) {
+        return price - (label.charAt(0) > 'C' ? 10000 : 0);
+    }
+
+    /** 여러 좌석을 예매할 때도 단가를 한 곳에서 계산한다. */
     int quote(List<String> labels) {
-        return labels.stream().mapToInt(s->price-(s.charAt(0)>'C'?10000:0)).sum();
+        return labels.stream().mapToInt(this::seatPrice).sum();
     }
 }

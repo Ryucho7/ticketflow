@@ -7,15 +7,7 @@ import jakarta.persistence.LockModeType;
 
 /** 동일 공연의 좌석 잠금 순서를 고정해 여러 좌석을 함께 요청할 때 교착 가능성을 줄인다. */
 interface Inventory extends JpaRepository<Seat,String> {
-    /** 한 SQL 스냅샷으로 좌석과 결제 상태를 함께 읽는다. 소유자와 주문 번호는 반환하지 않는다. */
-    @Query(value="""
-        select s.label, case when s.expires is null or s.expires<=statement_timestamp() then 'FREE'
-                       when b.state='PAID' then 'PAID' else 'HELD' end
-        from seat s left join booking b on s.booking=b.id
-        where s.concert=:show order by s.label
-        """,nativeQuery=true)
-    List<Object[]> view(String show);
-
+    /** 선점·결제·취소의 쓰기 잠금은 조회 최적화와 분리해 그대로 유지한다. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from Seat s where s.concert=:show and s.label in :labels order by s.id")
     List<Seat> lock(String show,List<String> labels);

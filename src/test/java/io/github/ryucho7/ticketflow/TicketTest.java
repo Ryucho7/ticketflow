@@ -37,7 +37,56 @@ class TicketTest {
     @Autowired Gate gate;
     @Autowired Dispatch dispatch;
     @Autowired MockMvc http;
+    @Autowired SeatMap seatMap;
     Concert show=Concert.of("dawn");
+
+    /** 기존 HTTP 계약과 공연별 경계 가격을 48석 전체에 걸쳐 검사한다. */
+    @Test void seatReadContract() throws Exception {
+        http.perform(get("/api/seats?show=dawn")).andExpect(status().isForbidden());
+        http.perform(get("/api/seats?show=dawn").header("X-Visit","a".repeat(64),"b".repeat(64)))
+            .andExpect(status().isForbidden());
+        http.perform(get("/api/seats?show=other").header("X-Visit","a".repeat(64)))
+            .andExpect(status().isBadRequest());
+        http.perform(get("/api/seats").header("X-Visit","a".repeat(64)))
+            .andExpect(status().isBadRequest());
+        for (Concert concert : Concert.ALL) {
+            var rows=seatMap.view(concert);
+            assertEquals(48,rows.size());
+            for (int i=0;i<48;i++) {
+                assertEquals(""+(char)('A'+i/8)+(i%8+1),rows.get(i).label());
+                assertEquals(concert.price()-(i<24?0:10000),rows.get(i).price());
+            }
+        }
+    }
+
+    /** 같은 좌석의 선점·승인 처리·결제·취소가 다른 방문자에게도 지연 없이 보인다. */
+    @Test void seatReadAfterCommit() throws Exception {
+        var id=UUID.randomUUID();
+        var route="/api/seats?show=moon";
+        var visitor="e".repeat(64);
+        app.hold("read-after-write",id,Concert.of("moon"),List.of("C8","D1"));
+        http.perform(get(route).header("X-Visit",visitor))
+            .andExpect(jsonPath("$[23].label").value("C8"))
+            .andExpect(jsonPath("$[23].state").value("HELD"))
+            .andExpect(jsonPath("$[24].price").value(35000))
+            .andExpect(jsonPath("$[23].booking").doesNotExist());
+        app.begin("read-after-write",id);
+        payment.record("read-after-write",id,false);
+        assertEquals("HELD",seatMap.view(Concert.of("moon")).get(23).state());
+        app.finish(id);
+        http.perform(get(route).header("X-Visit",visitor)).andExpect(jsonPath("$[24].state").value("PAID"));
+        app.cancel("read-after-write",id);
+        http.perform(get(route).header("X-Visit",visitor)).andExpect(jsonPath("$[24].state").value("FREE"));
+    }
+
+    /** 만료 정리 배치보다 조회가 빨라도 DB 시각 기준으로 좌석을 비운다. */
+    @Test void expiredSeatBeforeCleanup() {
+        var id=UUID.randomUUID();
+        app.hold("expired-read",id,Concert.of("wave"),List.of("B8"));
+        app.db().update("update seat set expires=statement_timestamp() where booking=?",id);
+        assertEquals("FREE",seatMap.view(Concert.of("wave")).get(15).state());
+        app.cancel("expired-read",id);
+    }
 
     @Test void optimisticRejectsStaleCopy(){
         // 동일 버전을 두 번 읽고 첫 커밋 후 오래된 객체를 저장한다.
