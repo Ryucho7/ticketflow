@@ -88,6 +88,23 @@ docker compose --profile full stop
 
 별도 빈 DB에서 [40명 선점 경쟁](ops/load22/race.js)을 한 번 실행했습니다. HTTP 200 한 건과 409 서른아홉 건을 확인했고 배정 좌석·예약·이벤트는 각각 한 건, 모의 결제는 0건이었습니다.
 
+## 23단계 · Redis 캐싱과 장애 대응
+
+[캐시 수명 체험과 재현 명령](https://ryucho7.github.io/cache.html) · [실험 코드](ops/cache23/bench.py) · [실측 JSON](ops/cache23/results.json)
+
+Spring 앱의 `GET /api/availability`는 기존 X-Visit 검사를 거쳐 공연별 잔여석을 요약합니다. 공개 중계기에는 이 경로를 추가하지 않았습니다. 응답의 sampledAtMs는 집계 시작 시각이며 shows에는 show, free, total만 담습니다. 실제 좌석표와 선점은 기존 경로를 사용합니다.
+
+앱 메모리는 250ms, Redis는 집계 시작 후 최대 3초 동안 재사용합니다. Redis 오류 시 2초간 우회하며 메모리 만료 시 DB에서 읽습니다. 입장과 선점 잠금은 우회하지 않습니다. `TICKET_SUMMARYCACHE=false`는 요약 캐시만 끕니다.
+
+| 로컬 500 VU · 각 12초 | 요청 | 집계 SQL | p95 |
+| --- | ---: | ---: | ---: |
+| 캐시 끔 | 36,183 | 36,183 | 48.85 ms |
+| 캐시 켬 | 38,357 | 4 | 3.81 ms |
+| Redis 중단 | 39,500 | 40 | 4.36 ms |
+| Redis 복구 | 38,984 | 4 | 2.61 ms |
+
+네 구간 153,024건에서 응답 검사 실패 0건을 확인했습니다. 메모리와 Redis를 함께 켰고 한 PC에서 한 번씩 측정했습니다. Redis 단독 효과나 AWS 성능으로 일반화하지 않습니다. 별도 실험에서 Redis 중단 중 좌석표 조회는 200, 신규 선점은 503이었으며 추가 예약은 없었습니다.
+
 ## 검증한 범위
 
 - [통합 테스트](src/test/java/io/github/ryucho7/ticketflow/TicketTest.java)에서 같은 좌석에 대한 12건의 동시 요청 중 한 건만 성공했습니다. 중복 요청, 만료, 승인 후 중단, 만료 후 승인 취소도 검사합니다.

@@ -40,6 +40,98 @@ class TicketTest {
     @Autowired SeatMap seatMap;
     Concert show=Concert.of("dawn");
 
+    @Autowired AvailabilityApi summary;
+    @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
+
+    /** 다른 방문자와 공유해도 되는 세 공연의 숫자만 저장한다. 적중 시에도 인증은 생략하지 않는다. */
+    @Test void availabilityContract() throws Exception {
+        String path="/api/availability";
+        var result=http.perform(get(path).header("X-Visit","a".repeat(64)))
+            .andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store"))
+            .andExpect(jsonPath("$.shows.length()").value(3))
+            .andExpect(jsonPath("$.shows[0].show").value("dawn"))
+            .andExpect(jsonPath("$.shows[0].total").value(48))
+            .andReturn().getResponse().getContentAsString();
+        var tree=json.readTree(result);
+        assertEquals(2,tree.size());
+        for (var row:tree.path("shows")) assertEquals(3,row.size());
+        http.perform(get(path)).andExpect(status().isForbidden());
+        http.perform(get(path).header("X-Visit","a".repeat(64),"a".repeat(64))).andExpect(status().isForbidden());
+    }
+
+    /** 각 인스턴스의 로컬 캐시는 비어 있어도 Redis의 같은 집계를 공유한다. */
+    @Test void redisAcrossInstancesAndCorruption() throws Exception {
+        var bucket=gate.redis.<String>getBucket(AvailabilityCache.KEY,org.redisson.client.codec.StringCodec.INSTANCE);
+        bucket.delete();
+        var registry=new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        var first=new AvailabilityCache(gate,json,registry,true);
+        var second=new AvailabilityCache(gate,json,registry,true);
+        var data=first.read(summary::load);
+        assertTrue(bucket.remainTimeToLive()>0 && bucket.remainTimeToLive()<=3000);
+        assertEquals(data,second.read(()->fail("Redis 적중 시 DB 호출 금지")));
+        bucket.set("{broken");
+        var third=new AvailabilityCache(gate,json,registry,true);
+        assertEquals(third.read(summary::load),json.readValue(bucket.get(),AvailabilityApi.Snapshot.class));
+        assertEquals(1,registry.get("ticket.summary.cache").tag("result","invalid").counter().count());
+        bucket.delete();
+    }
+
+    /** 첫 요청이 몰려도 한 JVM에서 최초 집계는 한 번으로 합친다. */
+    @Test void singleLoadOnColdStart() throws Exception {
+        var bucket=gate.redis.getBucket(AvailabilityCache.KEY);
+        bucket.delete();
+        var cache=new AvailabilityCache(gate,json,new io.micrometer.core.instrument.simple.SimpleMeterRegistry(),true);
+        var hits=new AtomicInteger();
+        var data=summary.load();
+        var start=new CountDownLatch(1);
+        try(var pool=Executors.newFixedThreadPool(16)){
+            var work=new ArrayList<Future<AvailabilityApi.Snapshot>>();
+            for(int i=0;i<16;i++)work.add(pool.submit(()->{
+                start.await();
+                return cache.read(()->{ hits.incrementAndGet(); return data; });
+            }));
+            start.countDown();
+            for(var request:work)assertEquals(data,request.get(5,TimeUnit.SECONDS));
+        }
+        assertEquals(1,hits.get());
+        bucket.delete();
+    }
+
+    /** Redis 키가 남아 있어도 집계 시각이 오래됐다면 DB에서 다시 읽는다. */
+    @Test void staleSummaryCannotHideLiveHold() throws Exception {
+        var bucket=gate.redis.<String>getBucket(AvailabilityCache.KEY,org.redisson.client.codec.StringCodec.INSTANCE);
+        var metrics=new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        var before=summary.load();
+        var id=UUID.randomUUID();
+        app.hold("summary-visitor",id,show,List.of("E8"));
+        try {
+            var old=new AvailabilityApi.Snapshot(System.currentTimeMillis()-3001,before.shows());
+            bucket.set(json.writeValueAsString(old),java.time.Duration.ofSeconds(30));
+            var current=new AvailabilityCache(gate,json,metrics,true).read(summary::load);
+            assertEquals(before.shows().getFirst().free()-1,current.shows().getFirst().free());
+            assertEquals(1,metrics.get("ticket.summary.cache").tag("result","expired").counter().count());
+            assertEquals("HELD",seatMap.view(show).get(39).state());
+        } finally {
+            app.cancel("summary-visitor",id);
+            bucket.delete();
+        }
+        assertEquals("FREE",seatMap.view(show).get(39).state());
+    }
+
+    /** 경계 시각과 잘못된 집계를 거르고 DB 실패를 0석으로 바꾸지 않는다. */
+    @Test void rejectOldOrUnsafeData(){
+        var good=summary.load();
+        long time=good.sampledAtMs();
+        assertTrue(AvailabilityCache.valid(good,time+2999));
+        assertFalse(AvailabilityCache.valid(good,time+3000));
+        assertFalse(AvailabilityCache.valid(good,time-1));
+        var rows=new ArrayList<>(good.shows());
+        rows.set(0,new AvailabilityApi.Count("dawn",49,48));
+        assertFalse(AvailabilityCache.valid(new AvailabilityApi.Snapshot(time,rows),time));
+        var cache=new AvailabilityCache(gate,json,new io.micrometer.core.instrument.simple.SimpleMeterRegistry(),false);
+        assertThrows(IllegalStateException.class,()->cache.read(()->{throw new IllegalStateException("test");}));
+    }
+
     /** 기존 HTTP 계약과 공연별 경계 가격을 48석 전체에 걸쳐 검사한다. */
     @Test void seatReadContract() throws Exception {
         http.perform(get("/api/seats?show=dawn")).andExpect(status().isForbidden());

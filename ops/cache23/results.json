@@ -1,0 +1,105 @@
+{
+  "scope": "Local Docker, 500 VUs, 12 seconds per phase, GET /api/availability, sleep 150ms, warmups and hold probe excluded from totals",
+  "units": "ms, requests/second",
+  "samples": {
+    "direct": {
+      "requests": 36183,
+      "completed": 36183,
+      "valid": 36183,
+      "invalid": 0,
+      "failures": 0,
+      "rps": 2981.5152032295914,
+      "median": 1.541559,
+      "p95": 48.854503000000015,
+      "p99": 55.587550820000004,
+      "max": 326.404651,
+      "stage": "direct",
+      "sql_calls": 36183,
+      "cache": {
+        "db": 36183
+      },
+      "kst": "2026-12-30T15:31:58+09:00"
+    },
+    "healthy": {
+      "requests": 38357,
+      "completed": 38357,
+      "valid": 38357,
+      "invalid": 0,
+      "failures": 0,
+      "rps": 3165.4862787002307,
+      "median": 1.00794,
+      "p95": 3.8053701999999996,
+      "p99": 21.942672560000002,
+      "max": 211.014952,
+      "stage": "healthy",
+      "sql_calls": 4,
+      "cache": {
+        "db": 4,
+        "expired": 1,
+        "local": 38311,
+        "miss": 3,
+        "redis": 42,
+        "store": 4
+      },
+      "kst": "2026-12-30T15:32:27+09:00"
+    },
+    "offline": {
+      "requests": 39500,
+      "completed": 39500,
+      "valid": 39500,
+      "invalid": 0,
+      "failures": 0,
+      "rps": 3256.913239807529,
+      "median": 0.956538,
+      "p95": 4.358807999999997,
+      "p99": 7.9132340100000045,
+      "max": 125.32566,
+      "stage": "offline",
+      "sql_calls": 40,
+      "cache": {
+        "bypass": 34,
+        "db": 40,
+        "error": 6,
+        "expired": 0,
+        "local": 39460,
+        "miss": 0,
+        "redis": 0,
+        "store": 0
+      },
+      "kst": "2026-12-30T15:32:41+09:00"
+    },
+    "recovered": {
+      "requests": 38984,
+      "completed": 38984,
+      "valid": 38984,
+      "invalid": 0,
+      "failures": 0,
+      "rps": 3209.6497470866148,
+      "median": 0.8780844999999999,
+      "p95": 2.607467999999999,
+      "p99": 4.903629829999999,
+      "max": 207.861984,
+      "stage": "recovered",
+      "sql_calls": 4,
+      "cache": {
+        "bypass": 0,
+        "db": 4,
+        "error": 0,
+        "expired": 0,
+        "local": 38936,
+        "miss": 4,
+        "redis": 44,
+        "store": 4
+      },
+      "kst": "2026-12-30T15:33:01+09:00"
+    }
+  },
+  "offline_probe": {
+    "seats_status": 200,
+    "hold_status": 503,
+    "bookings": 2,
+    "events": 0,
+    "payments": 0,
+    "assigned": 2
+  }
+}
