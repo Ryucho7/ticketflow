@@ -49,17 +49,17 @@ public class TicketApi {
     public List<Place> map(@RequestParam String show,HttpServletRequest request){
         owner(request);
         Concert concert=Concert.of(show);
-        var seats=app.seats.findByConcertOrderByLabel(show);
+        var seats=app.seats().findByConcertOrderByLabel(show);
         Instant now=app.now();
         Set<UUID> paid=new HashSet<>();
-        app.bookings.findAllById(seats.stream().filter(s->s.busy(now)).map(s->s.booking).toList())
+        app.bookings().findAllById(seats.stream().filter(s->s.busy(now)).map(s->s.booking).toList())
                 .forEach(b->{if(b.state.equals("PAID"))paid.add(b.id);});
         return seats.stream().map(s->new Place(s.label,!s.busy(now)?"FREE":paid.contains(s.booking)?"PAID":"HELD",
                 concert.quote(List.of(s.label)))).toList();
     }
     @GetMapping("/mine")
     public List<Booking.Ticket> mine(HttpServletRequest request) {
-        return app.bookings.findTop10ByOwnerOrderByExpiresDesc(owner(request)).stream().map(Booking::ticket).toList();
+        return app.bookings().findTop10ByOwnerOrderByExpiresDesc(owner(request)).stream().map(Booking::ticket).toList();
     }
     @PostMapping("/enter")
     public Map<String,Long> enter(@RequestBody Entry in,HttpServletRequest r){

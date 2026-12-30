@@ -1,0 +1,6 @@
+# 읽기 전용 실습 대시보드를 자동으로 등록한다.
+apiVersion: 1
+providers:
+  - name: ticket
+    type: file
+    options: {path: /var/lib/grafana/ticket}

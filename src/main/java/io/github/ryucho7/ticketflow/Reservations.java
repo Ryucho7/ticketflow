@@ -11,9 +11,13 @@ import static org.springframework.http.HttpStatus.*;
 /** 좌석과 예매, 이벤트를 한 트랜잭션에서 바꾼다. Redis의 잠금이 끝나도 DB가 최종 판단한다. */
 @Service
 public class Reservations {
-    final Inventory seats;
-    final Bookings bookings;
-    final JdbcTemplate db;
+    private final Inventory seats;
+    private final Bookings bookings;
+    private final JdbcTemplate db;
+    // 트랜잭션 프록시의 필드를 직접 읽지 않고 실제 서비스의 의존성을 참조한다.
+    Inventory seats(){return seats;}
+    Bookings bookings(){return bookings;}
+    JdbcTemplate db(){return db;}
     public Reservations(Inventory seats,Bookings bookings,JdbcTemplate db) {
         this.seats=seats; this.bookings=bookings; this.db=db;
     }

@@ -1,0 +1,9 @@
+# 실습망의 Prometheus만 사용한다.
+apiVersion: 1
+datasources:
+  - name: Ticket
+    uid: ticket
+    type: prometheus
+    url: http://prometheus:9090
+    access: proxy
+    isDefault: true

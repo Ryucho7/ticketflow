@@ -1,0 +1,7 @@
+# 앱 내부의 지표만 5초 간격으로 가져온다.
+global: {scrape_interval: 5s}
+scrape_configs:
+  - job_name: ticket
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["app:18280"]

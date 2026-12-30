@@ -1,0 +1,7 @@
+# 컨테이너에는 실행 파일 한 개만 전달한다.
+*
+!build/
+build/*
+!build/libs/
+build/libs/*
+!build/libs/ticketflow.jar

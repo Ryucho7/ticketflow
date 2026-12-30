@@ -1,0 +1,106 @@
+# 전용 kind 클러스터에서 사용하는 일회성 실습이다. 외부 인그레스와 운영 데이터는 없다.
+apiVersion: v1
+kind: Namespace
+metadata: {name: ticketflow}
+
+---
+apiVersion: v1
+kind: Service
+metadata: {name: db, namespace: ticketflow}
+spec:
+  selector: {part: db}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: db, namespace: ticketflow}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {part: db}
+  strategy: {type: Recreate}
+  template:
+    metadata: {labels: {part: db}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: db
+          image: postgres:17-alpine
+          imagePullPolicy: Never
+          resources:
+            requests: {cpu: 50m, memory: 50Mi}
+            limits: {cpu: "2", memory: 300Mi}
+          env:
+            - {name: POSTGRES_USER, value: ticket}
+            - {name: POSTGRES_DB, value: ticket}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: access, key: password}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: cache, namespace: ticketflow}
+spec:
+  selector: {part: cache}
+  ports: [{port: 6379}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: cache, namespace: ticketflow}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {part: cache}
+  strategy: {type: Recreate}
+  template:
+    metadata: {labels: {part: cache}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: cache
+          image: redis:7-alpine
+          imagePullPolicy: Never
+          resources:
+            requests: {cpu: 50m, memory: 50Mi}
+            limits: {cpu: "2", memory: 300Mi}
+          args: ["redis-server","--maxmemory","80mb","--maxmemory-policy","noeviction"]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: app, namespace: ticketflow}
+spec:
+  selector: {part: app}
+  ports: [{port: 18280}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: app, namespace: ticketflow}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {part: app}
+  strategy: {rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {part: app}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: ticketflow:lab
+          imagePullPolicy: Never
+          resources:
+            requests: {cpu: 50m, memory: 280Mi}
+            limits: {cpu: "2", memory: 800Mi}
+          securityContext: {runAsNonRoot: true, runAsUser: 10001, allowPrivilegeEscalation: false}
+          env:
+            - {name: BIND, value: "0.0.0.0"}
+            - {name: TICKET_DB, value: "jdbc:postgresql://db:5432/ticket"}
+            - {name: TICKET_REDIS, value: "redis://cache:6379"}
+            - name: TICKET_PASSWORD
+              valueFrom: {secretKeyRef: {name: access, key: password}}
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: 18280}
+            periodSeconds: 4
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: 18280}
+            initialDelaySeconds: 65
+            periodSeconds: 10

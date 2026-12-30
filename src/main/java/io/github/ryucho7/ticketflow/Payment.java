@@ -18,8 +18,8 @@ public class Payment {
         Booking b=app.own(id,owner);
         String result=decline?"DECLINED":"APPROVED";
         if(b.state.equals("PAYING")&&app.now().isBefore(b.expires))
-            app.db.update("insert into mock_payment values (?,?) on conflict do nothing",id,result);
-        var rows=app.db.queryForList("select result from mock_payment where id=?",String.class,id);
+            app.db().update("insert into mock_payment values (?,?) on conflict do nothing",id,result);
+        var rows=app.db().queryForList("select result from mock_payment where id=?",String.class,id);
         if(!rows.contains(result))throw new ResponseStatusException(CONFLICT);
     }
 }

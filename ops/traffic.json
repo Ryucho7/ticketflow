@@ -1,0 +1,94 @@
+{
+  "title": "예매 흐름",
+  "description": "발송한 상태 이벤트와 API 대기 시간, 서버 상태를 함께 확인한다.",
+  "uid": "ticketflow",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "앱 응답",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ticket"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "up{job=\"ticket\"}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "처리한 이벤트",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ticket"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum by(state)(ticket_transitions_total)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "좌석 조회 p95 (초)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ticket"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95,sum by(le)(rate(http_server_requests_seconds_bucket{uri=\"/api/seats\"}[2m])))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "초당 서버 오류",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ticket"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(http_server_requests_seconds_count{status=~\"5..\"}[2m]))",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}
