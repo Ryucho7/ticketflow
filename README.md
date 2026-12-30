@@ -105,6 +105,19 @@ Spring 앱의 `GET /api/availability`는 기존 X-Visit 검사를 거쳐 공연�
 
 네 구간 153,024건에서 응답 검사 실패 0건을 확인했습니다. 메모리와 Redis를 함께 켰고 한 PC에서 한 번씩 측정했습니다. Redis 단독 효과나 AWS 성능으로 일반화하지 않습니다. 별도 실험에서 Redis 중단 중 좌석표 조회는 200, 신규 선점은 503이었으며 추가 예약은 없었습니다.
 
+## 24~28단계 · 성능과 장애 대응
+
+[통합 포트폴리오](https://ryucho7.github.io/reliability.html) · [실측 결과](ops/reliability/results.json) · [재현 순서](https://ryucho7.github.io/reliability.html#run)
+
+| 실습 | 검증한 범위 |
+| --- | --- |
+| [24 · PostgreSQL](https://ryucho7.github.io/query.html) | [합성 예약 30만 건](ops/reliability/plan.py)의 만료 조회에서 반환 순서와 100개 ID를 대조했습니다. 실행 시간 중앙값은 7.009 → 0.050ms였습니다. |
+| [25 · Kafka](https://ryucho7.github.io/events.html) | [단일 브로커](ops/reliability/events.py)에서 10,103건을 두 번 읽고 정상 기록 10,000건과 격리 위치 3개를 확인했습니다. 감사 소비만 수행하며 주문과 결제를 재전송하지 않습니다. |
+| [26 · Saga](https://ryucho7.github.io/saga.html) | [PostgreSQL 두 대](src/test/java/io/github/ryucho7/ticketflow/SagaTest.java)로 미확정·승인·거절·만료·취소와 금액 불일치를 실험합니다. 외부 결제사 호출은 없습니다. |
+| [27 · 무중단 조회와 복귀](https://ryucho7.github.io/rollout.html) | [로컬 Nginx](ops/reliability/rollout.py)에서 23단계와 새 버전 사이를 전환했습니다. 421건 중 우회 6건, 실패 0건입니다. CI는 같은 후보 두 개로 배포 전에 재검증합니다. |
+
+시드니의 기존 단일 서버는 기동 실패 시 이전 JAR로 복구하는 방식을 유지합니다. 교체 중 짧은 중단이 가능합니다. 두 버전 동시 운영과 강제 종료 실험은 로컬·CI에 한정합니다. Kafka는 로컬 선택 기능이며 7일을 넘긴 재처리는 중복 방지 기록 보존 기간을 별도로 확인해야 합니다.
+
 ## 검증한 범위
 
 - [통합 테스트](src/test/java/io/github/ryucho7/ticketflow/TicketTest.java)에서 같은 좌석에 대한 12건의 동시 요청 중 한 건만 성공했습니다. 중복 요청, 만료, 승인 후 중단, 만료 후 승인 취소도 검사합니다.

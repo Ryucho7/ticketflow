@@ -38,6 +38,22 @@ class TicketTest {
     @Autowired Dispatch dispatch;
     @Autowired MockMvc http;
     @Autowired SeatMap seatMap;
+    @Autowired AuditBatch audit;
+
+    /** 동일한 묶음을 두 번 소비해도 최초 상태와 잘못된 위치가 각각 한 번만 남는다. */
+    @Test void replayBatch(){
+        var rows=List.of(
+            new org.apache.kafka.clients.consumer.ConsumerRecord<>("ticket-state",0,11L,"1","990011,HELD"),
+            new org.apache.kafka.clients.consumer.ConsumerRecord<>("ticket-state",0,12L,"2","990012,PAID"),
+            new org.apache.kafka.clients.consumer.ConsumerRecord<>("ticket-state",0,13L,"3","malformed"),
+            new org.apache.kafka.clients.consumer.ConsumerRecord<>("ticket-state",0,14L,"4","990011,EXPIRED"));
+        audit.consume(rows);
+        audit.consume(rows);
+        assertEquals(List.of("HELD","PAID"),app.db().queryForList(
+            "select state from processed where seq in (990011,990012) order by seq",String.class));
+        assertEquals(1,app.db().queryForObject(
+            "select count(*) from audit_rejected where partition_id=0 and offset_id=13",Integer.class));
+    }
     Concert show=Concert.of("dawn");
 
     @Autowired AvailabilityApi summary;

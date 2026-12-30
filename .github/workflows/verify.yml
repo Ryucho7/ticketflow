@@ -26,6 +26,16 @@ jobs:
           if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null || ! git diff --quiet "$BEFORE" HEAD -- src/main build.gradle gradle .github/workflows/verify.yml; then
             echo 'ship=true' >> "$GITHUB_OUTPUT"
           fi
+      # 격리된 실행기에서 같은 후보 JAR 두 개로 조회 전환과 강제 종료 복귀를 확인한다.
+      # 실패하면 배포 아티팩트를 전달하지 않는다. AWS 서버에 장애를 주입하지 않는다.
+      - name: 좌석 조회 전환·자동 복귀 검사
+        if: steps.diff.outputs.ship == 'true'
+        run: |
+          set -euo pipefail
+          for image in postgres:17-alpine redis:7-alpine eclipse-temurin:21-jre-alpine nginx:alpine python:3.12-slim; do
+            docker pull "$image" --quiet
+          done
+          python3 -B ops/reliability/rollout.py build/libs/ticketflow.jar build/libs/ticketflow.jar
       - if: steps.diff.outputs.ship == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

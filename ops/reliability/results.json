@@ -1,0 +1,144 @@
+{
+  "plan": {
+    "rows": 300000,
+    "active": 30000,
+    "due": 18000,
+    "same_ids_in_order": 100,
+    "index_bytes": 1228800,
+    "before": {
+      "nodes": [
+        "Limit",
+        "Sort",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan booking_due"
+      ],
+      "runs": [
+        {
+          "ms": 6.996,
+          "buffers": 3353
+        },
+        {
+          "ms": 6.721,
+          "buffers": 3353
+        },
+        {
+          "ms": 7.411,
+          "buffers": 3353
+        },
+        {
+          "ms": 6.637,
+          "buffers": 3353
+        },
+        {
+          "ms": 7.009,
+          "buffers": 3353
+        },
+        {
+          "ms": 7.046,
+          "buffers": 3353
+        },
+        {
+          "ms": 7.315,
+          "buffers": 3353
+        }
+      ],
+      "median_ms": 7.009,
+      "median_buffers": 3353
+    },
+    "after": {
+      "nodes": [
+        "Limit",
+        "Index Only Scan booking_active_expiry"
+      ],
+      "runs": [
+        {
+          "ms": 0.05,
+          "buffers": 3
+        },
+        {
+          "ms": 0.049,
+          "buffers": 3
+        },
+        {
+          "ms": 0.047,
+          "buffers": 3
+        },
+        {
+          "ms": 0.049,
+          "buffers": 3
+        },
+        {
+          "ms": 0.055,
+          "buffers": 3
+        },
+        {
+          "ms": 0.056,
+          "buffers": 3
+        },
+        {
+          "ms": 0.053,
+          "buffers": 3
+        }
+      ],
+      "median_ms": 0.05,
+      "median_buffers": 3
+    },
+    "kst": "2026-12-30T15:39:18+09:00"
+  },
+  "events": {
+    "partitions": 1,
+    "unique": 10000,
+    "duplicates": 100,
+    "invalid": 3,
+    "first": {
+      "received": 10103,
+      "batches": 21,
+      "committed_offset": 10103,
+      "lag": 0,
+      "processed": 10000,
+      "correct": 10000,
+      "rejected": 3,
+      "payments": 0
+    },
+    "replay": {
+      "received": 10103,
+      "batches": 21,
+      "committed_offset": 10103,
+      "lag": 0,
+      "processed": 10000,
+      "correct": 10000,
+      "rejected": 3,
+      "payments": 0
+    },
+    "kst": "2026-12-30T15:42:07+09:00"
+  },
+  "rollout": {
+    "hits": {
+      "blue": 301,
+      "green": 114,
+      "backup": 6
+    },
+    "errors": 0,
+    "finished": true,
+    "rollback_ms": 5890,
+    "final": "blue",
+    "bookings": 0,
+    "kst": "2026-12-30T15:43:12+09:00"
+  },
+  "tests": [
+    {
+      "tests": 5,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0,
+      "suite": "io.github.ryucho7.ticketflow.SagaTest"
+    },
+    {
+      "tests": 16,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0,
+      "suite": "io.github.ryucho7.ticketflow.TicketTest"
+    }
+  ]
+}

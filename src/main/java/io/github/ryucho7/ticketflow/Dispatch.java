@@ -2,7 +2,6 @@ package io.github.ryucho7.ticketflow;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.beans.factory.annotation.Value;
@@ -51,9 +50,9 @@ public class Dispatch {
             }
         }
     }
-    @KafkaListener(topics="ticket-state",groupId="ticket-audit",autoStartup="${ticket.kafka}")
+    /** 브로커를 사용하지 않는 기존 로컬·시드니 경로는 단건 처리를 유지한다. */
     public void receive(String record){
-        if(!record.matches("[0-9]{1,18},(HELD|PAYING|PAID|CANCELLED|DECLINED|EXPIRED)"))return;
+        if(record==null || !AuditBatch.FORMAT.matcher(record).matches())return;
         var pair=record.split(",");
         if(app.db().update("insert into processed(seq,state) values (?,?) on conflict do nothing",Long.parseLong(pair[0]),pair[1])==1)
             metrics.counter("ticket.transitions","state",pair[1]).increment();
@@ -64,5 +63,6 @@ public class Dispatch {
         app.db().update("delete from booking where state in ('CANCELLED','DECLINED','EXPIRED') and expires<now()-interval '1 hour'");
         app.db().update("delete from outbox where sent and created<now()-interval '1 day'");
         app.db().update("delete from processed where created<now()-interval '7 days'");
+        app.db().update("delete from audit_rejected where created<now()-interval '7 days'");
     }
 }
