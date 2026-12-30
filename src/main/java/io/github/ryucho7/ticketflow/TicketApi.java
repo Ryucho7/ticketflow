@@ -4,7 +4,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.security.*;
 import java.util.*;
 import java.nio.charset.StandardCharsets;
-import java.time.Instant;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.dao.*;
@@ -49,17 +48,12 @@ public class TicketApi {
     public List<Place> map(@RequestParam String show,HttpServletRequest request){
         owner(request);
         Concert concert=Concert.of(show);
-        var seats=app.seats().findByConcertOrderByLabel(show);
-        Instant now=app.now();
-        Set<UUID> paid=new HashSet<>();
-        app.bookings().findAllById(seats.stream().filter(s->s.busy(now)).map(s->s.booking).toList())
-                .forEach(b->{if(b.state.equals("PAID"))paid.add(b.id);});
-        return seats.stream().map(s->new Place(s.label,!s.busy(now)?"FREE":paid.contains(s.booking)?"PAID":"HELD",
-                concert.quote(List.of(s.label)))).toList();
+        return app.seats().view(show).stream().map(row->new Place((String)row[0],(String)row[1],
+                concert.quote(List.of((String)row[0])))).toList();
     }
     @GetMapping("/mine")
     public List<Booking.Ticket> mine(HttpServletRequest request) {
-        return app.bookings().findTop10ByOwnerOrderByExpiresDesc(owner(request)).stream().map(Booking::ticket).toList();
+        return app.bookings().recent(owner(request)).stream().map(Booking::ticket).toList();
     }
     @PostMapping("/enter")
     public Map<String,Long> enter(@RequestBody Entry in,HttpServletRequest r){

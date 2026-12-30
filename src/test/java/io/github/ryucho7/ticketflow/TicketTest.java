@@ -20,6 +20,7 @@ import org.testcontainers.junit.jupiter.*;
 
 /** 매번 별도 PostgreSQL·Redis를 띄워 충돌·재시도·만료와 승인 직후 중단을 검증한다. */
 @SpringBootTest(properties={"ticket.slots=1"})
+@org.springframework.test.annotation.DirtiesContext
 @AutoConfigureMockMvc
 @Testcontainers
 class TicketTest {
@@ -101,6 +102,18 @@ class TicketTest {
         payment.record("second",next,true);
         assertEquals("DECLINED",app.finish(next).state());
         assertNull(app.seats().findById("dawn-D3").orElseThrow().booking);
+    }
+    /** 모의 승인 직후 선점이 끝나면 새 좌석으로 전이하지 않고 이전 승인만 취소한다. */
+    @Test void approvalPastDeadlineIsVoided(){
+        var id=UUID.randomUUID();
+        app.hold("late",id,show,List.of("F6"));
+        app.begin("late",id);
+        payment.record("late",id,false);
+        app.db().update("update booking set expires=now()-interval '1 second' where id=?",id);
+        app.finish(id);
+        assertEquals("VOID",app.db().queryForObject("select result from mock_payment where id=?",String.class,id));
+        assertEquals("EXPIRED",app.bookings().recent("late").getFirst().state);
+        assertNull(app.seats().findById("dawn-F6").orElseThrow().booking);
     }
     @Test void queueAndTtl(){
         assertEquals(0,gate.enter("one","moon"));
