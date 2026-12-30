@@ -1,0 +1,74 @@
+# 테스트한 단일 실행 파일만 시드니의 전용 SSM 문서에 전달한다.
+name: TicketFlow
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      ship: ${{ steps.diff.outputs.ship }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: ./gradlew --no-daemon test bootJar
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null || ! git diff --quiet "$BEFORE" HEAD -- src/main build.gradle gradle .github/workflows/verify.yml; then
+            echo 'ship=true' >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.diff.outputs.ship == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: jar
+          path: build/libs/ticketflow.jar
+          retention-days: 1
+          overwrite: true
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Ryucho7/ticketflow' && needs.verify.outputs.ship == 'true'
+    runs-on: ubuntu-latest
+    concurrency: ticket-sydney
+    timeout-minutes: 12
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: jar
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          role-to-assume: ${{ secrets.TICKET_ROLE }}
+          aws-region: ap-southeast-2
+          mask-aws-account-id: true
+      - name: 시드니 배포와 기동 확인
+        env:
+          HOST: ${{ secrets.TICKET_SERVER }}
+          BUCKET: ${{ secrets.TICKET_BUCKET }}
+          DOC: ${{ secrets.TICKET_DOC }}
+        run: |
+          set -euo pipefail
+          sha=$(sha256sum ticketflow.jar | cut -d' ' -f1)
+          aws s3 cp ticketflow.jar "s3://$BUCKET/jars/$sha.jar" --only-show-errors
+          serial=$((GITHUB_RUN_NUMBER*100+GITHUB_RUN_ATTEMPT))
+          # 한 번 보낸 명령의 결과만 확인한다. 이전 배포는 순서 번호로 차단한다.
+          id=$(AWS_MAX_ATTEMPTS=1 aws ssm send-command --instance-ids "$HOST" --document-name "$DOC" --parameters "Digest=$sha,Sequence=$serial" --query Command.CommandId --output text)
+          for i in $(seq 1 75); do
+            status=$(aws ssm get-command-invocation --instance-id "$HOST" --command-id "$id" --query Status --output text 2>/dev/null || true)
+            case "$status" in
+              Success) echo '기동 검증 완료'; exit 0;;
+              Failed|Cancelled|TimedOut) echo '배포 결과 확인 필요'; exit 1;;
+            esac
+            sleep 4
+          done
+          exit 1
