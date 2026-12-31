@@ -7,6 +7,12 @@
 section{padding:48px 0 60px;border-top:2px solid #c7d7cc}.part{margin:0 0 12px}.code{background:#142e2d;color:#f5f4df;border-radius:12px;margin:18px 0;overflow:hidden}.code div{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #3f5855;padding:0 20px;font-size:14px}.code a{color:#a8e6cb}.code button{min-width:62px;min-height:48px;color:white}pre{margin:0;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:3;letter-spacing:0;font:15px/1.75 Consolas,monospace}ol{padding-left:28px}li{padding:5px 0 5px 6px}li::marker{font-weight:bold;color:#147658}.exercise{padding:20px 24px;background:#fff1ce;border-left:4px solid #d89226;margin:28px 0}.exercise p,details p{margin:6px 0 0}details{background:#e8efea;padding:16px 20px;border-radius:8px}summary{font-weight:bold}.next{justify-content:space-between;margin:20px 0 0;font-weight:bold}.next>*{padding:10px 0}input{width:19px;height:19px;accent-color:#0d5945;vertical-align:middle}footer{padding-bottom:60px}
 @media(max-width:940px){html{scroll-padding-top:98px}.layout{display:block;padding:0 20px}aside{z-index:1;background:#fafaf5;height:auto;max-height:80dvh;padding:8px 0;border:0;border-bottom:1px solid #cddad0}.mark{display:inline-flex;min-height:48px;font-size:20px}.mark svg{width:26px}#menu{display:block;float:right;height:48px;font-weight:bold}.progress{display:inline-flex;margin:0 0 0 10px;font-size:12px}.progress span{display:none}progress{height:6px;margin:0}nav{display:none}nav.open{display:block;margin-top:12px}nav a{padding:12px}body{font-size:16px}header,section{padding:32px 0}.lead{font-size:18px}.lab,.exercise,details{padding:16px}pre{font-size:13px;padding:14px}.code div{padding:4px 12px}.next{font-size:15px}.links a{padding:10px 0}.next a{min-height:48px}}
 @media print{aside,.next,button,.links,footer{display:none!important}.layout{display:block;padding:0}body{font-size:11pt;background:white}section{break-before:page;border:0;padding:0}.code{break-inside:avoid;background:white;color:black;border:1px solid #aaa}.code a{color:#164737}pre{font-size:9pt}h3{break-after:avoid}}
+/* 각 예매 실습을 마친 자리에서 해당 문항과 답변을 바로 연다. */
+.interview-links{margin:24px 0 16px;padding:16px 0;border-block:1px solid #c8dbd5}
+.interview-links h3{margin:0 0 8px}
+.interview-links a{display:flex;align-items:baseline;gap:4px 16px;min-height:48px;padding:10px 0;line-height:1.6;font-weight:650;text-underline-offset:4px;overflow-wrap:anywhere}
+.interview-links span{flex:0 0 104px;font-size:15px}
+@media(max-width:650px){.interview-links a{display:block}.interview-links span{display:block}}
 </style></head><body id="top"><div class="layout"><aside>
 <button id="menu" aria-expanded="false" aria-controls="nav">목차 열기</button>
 <a class="mark" href="#top"><svg viewBox="0 0 44 32" aria-hidden="true"><path fill="#145841" d="M0 3Q0 0 4 0H40Q44 0 44 4V11A5 5 0 0 0 44 21V28Q44 32 40 32H4Q0 32 0 28V21A5 5 0 0 0 0 11Z"/><path stroke="white" stroke-width="2" stroke-dasharray="3 3" d="M30 0V32"/><path fill="#ffda86" d="M16 7L19 13L25 14L20 18L21 24L16 21L10 24L11 18L7 14L13 13Z"/></svg>TicketFlow</a>
@@ -254,6 +260,11 @@ scrape_configs:
     }</code></pre></div>
  <ol><li>Prometheus가 앱의 지표를 5초 간격으로 읽습니다.</li><li>Grafana 예매 흐름 화면에서 앱 상태, 상태 전환, 좌석 조회 p95와 서버 오류를 확인합니다.</li><li>409는 좌석 충돌일 수 있습니다. 5xx는 서비스 상태와 DB·Redis 연결을 확인합니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>전체 로컬 구성에서 Prometheus의 up 값이 1이고 Grafana 저장소가 정상인 것을 확인했습니다. Grafana는 127.0.0.1의 13073 포트, Prometheus는 19073 포트입니다.</p></div>
  <details><summary>면접 연습　예매 성공 수와 이벤트 수가 항상 같나요?</summary><p>한 주문이 여러 상태를 지나며 발송 지연도 있습니다. 표시한 값은 처리한 상태 이벤트 수입니다. 최종 예매 건수는 예매 원장과 대조합니다.</p></details>
+ <div class="interview-links"><h3>기술 면접 연습</h3>
+<a href="https://ryucho7.github.io/interview.html#q52"><span>Q52 · 입문</span>대시보드에서 값이 없으면 0으로 표시해도 되나요?</a>
+<a href="https://ryucho7.github.io/interview.html#q264"><span>Q264 · 중급</span>Prometheus에서 주문 번호마다 상태 전환 지표를 하나씩 만들면 어떤 일이 생기나요?</a>
+<a href="https://ryucho7.github.io/interview.html#q151"><span>Q151 · 심화</span>DB에 소비 결과가 커밋됐는데 상태별 카운터가 작게 보일 수 있나요?</a>
+</div>
  <div class="next"><label><input type="checkbox" data-lesson="15"> 공부한 단계로 표시</label><a href="#s16">다음 단계 →</a></div></section><section id="s16"><p class="part">TicketFlow　/　16단계</p><h2>Terraform과 시드니 자동 배포</h2><p class="lead">일반 사용자는 HTTPS로만 예매하고 운영자는 별도 관리 경로를 사용합니다.</p>
  <h3>기존 코드에서 출발하기</h3><p>카페 실습도 EC2의 메타데이터 토큰을 요구했습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/infra/aws/lab.yaml#L107-L112">orderflow / lab.yaml · 107–112행</a><button>복사</button></div><pre><code>      InstanceType: t3.small
       IamInstanceProfile: !Ref Profile
@@ -275,6 +286,11 @@ scrape_configs:
           id=$(AWS_MAX_ATTEMPTS=1 aws ssm send-command --instance-ids &quot;$HOST&quot; --document-name &quot;$DOC&quot; --parameters &quot;Digest=$sha,Sequence=$serial&quot; --query Command.CommandId --output text)
           for i in $(seq 1 75); do</code></pre></div><div class="exercise"><strong>직접 확인하기</strong><p>공개 URL로 들어가 공연을 조회하세요. Terraform 상태 파일에는 내부 정보가 포함되므로 Git에 넣지 않습니다. 시드니 스택은 이미 실행 중으로 추가 생성할 필요가 없습니다.</p></div>
  <details><summary>면접 연습　기존 카페 인스턴스와 분리한 이유는요?</summary><p>공연 예매의 변경이나 메모리 사용이 주문·정산 앱에 직접 영향을 주지 않게 하기 위해서입니다. 별도 서버와 AWS 사용 요금은 계속 발생합니다.</p></details>
+ <div class="interview-links"><h3>기술 면접 연습</h3>
+<a href="https://ryucho7.github.io/interview.html#q261"><span>Q261 · 기초</span>Terraform 설정에 제공자 버전을 지정했는데 잠금 파일도 보관하는 이유는요?</a>
+<a href="https://ryucho7.github.io/interview.html#q55"><span>Q55 · 기초</span>배포에 5시간이 걸렸는데, 왜 빌드부터 최적화하지 않았나요?</a>
+<a href="https://ryucho7.github.io/interview.html#q263"><span>Q263 · 중급</span>여러 커밋을 한 번에 푸시했는데 마지막 커밋이 문서 수정입니다. 앱 배포를 생략해도 되나요?</a>
+</div>
  <div class="next"><label><input type="checkbox" data-lesson="16"> 공부한 단계로 표시</label><a href="#s17">다음 단계 →</a></div></section><section id="s17"><p class="part">TicketFlow　/　17단계</p><h2>React와 TypeScript 예매 체험</h2><p class="lead">좌석을 표시한 뒤에도 누가 먼저 확보할지 알 수 없습니다.</p>
  <h3>기존 코드에서 출발하기</h3><p>커피 화면에서는 수량 변경과 주문 동작을 직접 연결했습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/bab2e227b537eb72804529aae5319120a4f0b6c2/demo/app.js#L35-L38">orderflow / app.js · 35–38행</a><button>복사</button></div><pre><code>byId(&#x27;plus&#x27;).onclick=()=&gt;{cups++;receipt()};
 byId(&#x27;minus&#x27;).onclick=()=&gt;{cups--;receipt()};
@@ -292,6 +308,10 @@ const online=location.origin===&#x27;https://ryucho7.github.io&#x27;;</code></pr
             if(n){note(&#x27;입장 순서를 기다리고 있어요.&#x27;);return;}</code></pre></div>
  <ol><li>화면에서 고른 좌석은 picked 배열에만 들어갑니다. 서버가 선점에 응답해야 내 예약이 됩니다.</li><li>X-Visit은 현재 브라우저 탭의 sessionStorage에 저장합니다. 같은 탭에서 새로고침하면 복구할 수 있습니다.</li><li>요청이 불확실하면 예약 내역을 먼저 확인합니다. 모의 결제를 자동 반복하지 않습니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>공개 사이트에서 B2와 B3를 선택하고 선점 → 모의 결제 → 취소를 눌러 보세요. 예매한 자리와 취소한 자리가 지도에서 어떻게 바뀌는지 확인합니다.</p></div>
  <details><summary>면접 연습　실시간 화면인데 왜 충돌이 나나요?</summary><p>조회 이후 다른 방문자가 먼저 선점할 수 있습니다. 화면은 선택을 돕고 최종 경쟁은 DB에서 해결합니다. 409를 받으면 좌석을 새로 확인합니다.</p></details>
+ <div class="interview-links"><h3>기술 면접 연습</h3>
+<a href="https://ryucho7.github.io/interview.html#q23"><span>Q23 · 기초</span>브라우저에 선점 시간이 남았는데 결제가 안 되는 이유는요?</a>
+<a href="https://ryucho7.github.io/interview.html#q265"><span>Q265 · 중급</span>공연 A를 보다가 B로 바꿨는데 A의 좌석 응답이 늦게 오면 어떻게 막나요?</a>
+</div>
  <div class="next"><label><input type="checkbox" data-lesson="17"> 공부한 단계로 표시</label><a href="#s18">다음 단계 →</a></div></section><section id="s18"><p class="part">TicketFlow　/　18단계</p><h2>포트폴리오와 면접 설명</h2><p class="lead">면접에서는 사용한 도구보다 한 자리를 두 명에게 주지 않기 위해 무엇을 검증했는지 먼저 설명해 보세요.</p>
  <h3>기존 코드에서 출발하기</h3><p>주문 프로젝트는 같은 주문 번호를 다시 보낼 때 기존 건을 확인했습니다.</p><div class="code"><div><a href="https://github.com/Ryucho7/orderflow/blob/a213c9dd62cb39b2047d7dcdf15fff358899122d/src/main/java/io/github/ryucho7/orderflow/playground/Receipts.java#L31-L36">orderflow / Receipts.java · 31–36행</a><button>복사</button></div><pre><code>        if (!previous.isEmpty()) {
             var row = previous.get(0);
@@ -312,6 +332,12 @@ const online=location.origin===&#x27;https://ryucho7.github.io&#x27;;</code></pr
     }</code></pre></div>
  <ol><li>문제부터 설명합니다. 서로 다른 두 사람이 동시에 B3를 눌렀습니다.</li><li>구현을 설명합니다. Redis 대기열과 잠금으로 진입을 조절하고 DB에서 좌석 소유권과 만료 시각을 재확인합니다.</li><li>검증과 한계를 말합니다. 로컬 12개 요청 중 1개만 성공했고 공개 브라우저 두 개에서도 성공 1건과 충돌 1건을 확인했습니다. 실제 결제는 하지 않았습니다.</li></ol><div class="exercise"><strong>직접 확인하기</strong><p>첫 문장은 30초로 연습하고, 앞 장의 면접 질문을 열어 꼬리 질문에 답해 보세요. 코드 제목을 누르면 해당 버전의 GitHub 소스가 열립니다.</p></div>
  <details><summary>면접 연습　다음 운영 단계에서 우선 개선할 것은요?</summary><p>실제 PG 원장 대조와 실패한 보상 재처리, 다중 노드의 공유 알림 경로, 백업과 복구 훈련을 우선하겠습니다. 실습에서 확인한 240회의 조회 결과만으로 대규모 실서비스 운영을 주장하지 않겠습니다.</p></details>
+ <div class="interview-links"><h3>기술 면접 연습</h3>
+<a href="https://ryucho7.github.io/interview.html#q21"><span>Q21 · 중급</span>40명이 같은 좌석을 누르면 누가 예매하나요?</a>
+<a href="https://ryucho7.github.io/interview.html#q29"><span>Q29 · 고급</span>결제 승인 기록이 아예 없을 때와 금액이 다를 때 어떻게 처리하나요?</a>
+<a href="https://ryucho7.github.io/interview.html#q269"><span>Q269 · 심화</span>복구 객체를 새로 만들어 같은 주문을 복구한 테스트를 서버 재시작 실험이라고 소개해도 될까요?</a>
+<a href="https://ryucho7.github.io/interview.html#q28"><span>Q28 · 심화</span>결제사는 승인했는데 이미 좌석이 다른 사람에게 넘어갔다면요?</a>
+</div>
  <div class="next"><label><input type="checkbox" data-lesson="18"> 공부한 단계로 표시</label><a href="#top">처음으로 ↑</a></div></section>
 <footer><a href="https://ryucho7.github.io/#ticketflow">포트폴리오로 돌아가기 ↗</a></footer></main></div>
 <script>
