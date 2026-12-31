@@ -2,7 +2,7 @@
 import {useState,useEffect,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Client} from '@stomp/stompjs';
-import {api,local,Place,Problem,Show,Ticket} from './api';
+import {api,availability,local,Place,Problem,Show,Ticket} from './api';
 import './theme.css';
 
 const won=(n:number)=>n.toLocaleString('ko-KR')+'원';
@@ -188,4 +188,7 @@ function App(){
  </footer>
  </>
 }
-createRoot(document.getElementById('root')!).render(<App/>);
+// 첫 좌석 조회 전 실제 앱의 읽기 응답을 확인한다.
+function mount(){createRoot(document.getElementById('root')!).render(<App/>)}
+if(availability)void availability.connected.then(mount);
+else mount();

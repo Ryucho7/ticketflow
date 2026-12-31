@@ -14,7 +14,13 @@ export type Place={label:string,state:'FREE'|'HELD'|'PAID',price:number}
 export type Ticket={id:string,concert:string,seats:string[],state:string,amount:number,expires:string}
 export class Problem extends Error {constructor(public status:number){super('요청 확인 필요')}}
 // 연결 실패는 승인 실패를 뜻하지 않는다. 쓰기 요청을 자동으로 반복하지 않는다.
+// 공개 예매 탭은 임대가 끝난 뒤 쓰기 요청을 자동으로 재전송하지 않는다.
+declare global {
+    interface Window { startExperience?:(app:string)=>{connected:Promise<void>,valid:()=>boolean} }
+}
+export const availability=location.origin==='https://ryucho7.github.io'?window.startExperience?.('ticket'):undefined;
 export async function api<T>(path:string,body?:object):Promise<T>{
+    if(availability&&!availability.valid())throw new Problem(503);
     const r=await fetch(base+'/api/'+path,{method:body?'POST':'GET',
         headers:{'X-Visit':visit(),...(body?{'Content-Type':'application/json'}:{})},
         credentials:'omit',cache:'no-store',redirect:'error',
