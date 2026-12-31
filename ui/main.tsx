@@ -176,6 +176,8 @@ function App(){
  {current?.state==='HELD'&&<label><input type="checkbox" checked={fail} disabled={busy} onChange={e=>setFail(e.target.checked)}/>승인 거절 상황 연습</label>}
  {!current?<button className="go" disabled={frozen||!picked.length} onClick={()=>commit('hold')}>{rank?'대기 중':'5분간 좌석 선점'}</button>:
  <>{current.state==='HELD'&&<button className="go" disabled={busy||!rest||uncertain||!fresh} onClick={()=>commit('pay')}>모의 결제하기</button>}
+ {/* 완료 영수증만 같은 탭에서 조회한다. 예매와 별개인 가상 장부다. */}
+ {current.state==='PAID'&&!local&&<p><a href={'/payflow/?ticket='+encodeURIComponent(current.id)}>June Pay에서 가상 결제 연습 →</a></p>}
  <button className="back" disabled={busy||uncertain||current.state==='PAYING'||!fresh} onClick={()=>commit('cancel')}>{current.state==='PAID'?'예매 취소':'선점 해제'}</button></>}
  <div className="notice" role="status">{notice||'실제 결제 없이 연습합니다. 예매 완료 후 15분이 지나면 좌석이 다시 열립니다.'}</div>
  </div></aside></div>
