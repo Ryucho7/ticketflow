@@ -60,7 +60,8 @@ services:
     profiles: [full]
     image: grafana/grafana:12.0.2
     ports: ["127.0.0.1:13073:3000"]
-    secrets: [TICKET_PASSWORD]
+    # 독립 암호가 없는 기존 실습은 공통 암호를 계속 사용한다.
+    secrets: [{source: "${GRAFANA_PASSWORD:+grafana_}TICKET_PASSWORD", target: TICKET_PASSWORD}]
     environment:
       # Grafana의 파일 제공자가 관리자 암호를 읽는다.
       GF_SECURITY_ADMIN_PASSWORD: "$$__file{/run/secrets/TICKET_PASSWORD}"
@@ -78,3 +79,5 @@ services:
 secrets:
   TICKET_PASSWORD:
     environment: ${TICKET_PASSWORD:+TICKET_PASSWORD}
+  grafana_TICKET_PASSWORD:
+    environment: GRAFANA_PASSWORD
