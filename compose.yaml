@@ -3,10 +3,11 @@ name: ticketflow
 services:
   db:
     image: postgres:17-alpine
+    secrets: [TICKET_PASSWORD]
     environment:
       POSTGRES_USER: ticket
       POSTGRES_DB: ticket
-      POSTGRES_PASSWORD: ${TICKET_PASSWORD:?임시 비밀번호를 설정하세요}
+      POSTGRES_PASSWORD_FILE: /run/secrets/TICKET_PASSWORD
     healthcheck:
       test: ["CMD-SHELL","pg_isready -U ticket"]
       interval: 3s
@@ -19,9 +20,10 @@ services:
     depends_on:
       db: {condition: service_healthy}
       cache: {condition: service_started}
+    secrets: [{source: TICKET_PASSWORD, target: TICKET_PASSWORD}]
     environment:
+      SPRING_CONFIG_IMPORT: "configtree:/run/secrets/"
       BIND: 0.0.0.0
-      TICKET_PASSWORD: ${TICKET_PASSWORD}
       TICKET_DB: jdbc:postgresql://db:5432/ticket
       TICKET_REDIS: redis://cache:6379
       ENABLE_KAFKA: ${ENABLE_KAFKA:-false}
@@ -58,8 +60,10 @@ services:
     profiles: [full]
     image: grafana/grafana:12.0.2
     ports: ["127.0.0.1:13073:3000"]
+    secrets: [TICKET_PASSWORD]
     environment:
-      GF_SECURITY_ADMIN_PASSWORD: ${TICKET_PASSWORD}
+      # Grafana의 파일 제공자가 관리자 암호를 읽는다.
+      GF_SECURITY_ADMIN_PASSWORD: "$$__file{/run/secrets/TICKET_PASSWORD}"
     volumes:
       - ./ops/sources.yml:/etc/grafana/provisioning/datasources/sources.yml:ro
       - ./ops/dashboards.yml:/etc/grafana/provisioning/dashboards/default.yml:ro
@@ -69,3 +73,8 @@ services:
     profiles: [load]
     volumes: ["./ops/load.js:/load.js:ro"]
     command: ["run","/load.js"]
+
+# 입력은 기존 셸 또는 --env-file에서 받는다. 필수값이 비면 Compose 검증을 중단한다.
+secrets:
+  TICKET_PASSWORD:
+    environment: ${TICKET_PASSWORD:+TICKET_PASSWORD}
